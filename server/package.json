@@ -1,0 +1,19 @@
+{
+  "name": "fibra-pai-natal-servidor",
+  "version": "1.0.0",
+  "description": "Servidor do modo de grupo (corrida) do jogo Fibra para o Pai Natal",
+  "type": "module",
+  "private": true,
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^6.10.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

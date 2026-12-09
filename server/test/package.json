@@ -1,0 +1,9 @@
+{
+  "name": "fibra-pai-natal-testes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Testes de ponta a ponta (Playwright + Chromium) do modo de grupo e do modo individual",
+  "scripts": { "grupo": "node e2e-grupo.mjs", "individual": "node e2e-individual.mjs" },
+  "devDependencies": { "jsqr": "^1.4.0", "playwright": "^1.65.1", "pngjs": "^7.0.0" }
+}

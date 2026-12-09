@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/
+gravacao/
+verificacao/
+tools/
+**/node_modules
+*.backup*
+*.log
+server/test/
+audio/amostras/
+audio/sfx/
+.git

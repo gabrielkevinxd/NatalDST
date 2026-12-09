@@ -1,0 +1,38 @@
+# Arranque na VPS:  docker compose up -d --build
+# O nginx do anfitrião (deploy/nginx.conf) faz proxy para 127.0.0.1:3000 e trata do HTTPS.
+# Verificar a configuração final:  docker compose config | grep -E 'DATA_DIR|restart|nofile'
+services:
+  jogo:
+    build: .
+    image: fibra-pai-natal:latest
+    container_name: fibra-pai-natal         # nome fixo (o autoheal e os comandos `docker logs fibra-pai-natal` usam-no)
+    env_file: .env                 # PUBLIC_URL, FIXED_ROOM, HOST_TOKEN (obrigatório: sem ele o contentor recusa arrancar), AUTH_*, SMTP_*, MAX_PLAYERS ... (nada disto está na imagem)
+    environment:
+      DATA_DIR: /data              # sobrepõe o DATA_DIR do .env: utilizadores, ranking e SALAS (rooms.json) ficam no volume e sobrevivem a `up -d --build`
+      NODE_ENV: production
+    restart: always                # reinicia se o processo morrer (e depois de um reboot da VPS); o estado volta de /data/rooms.json
+    init: true                     # tini como PID 1: sinais (SIGTERM → grava as salas) e processos zombie bem tratados
+    stop_grace_period: 15s         # tempo para o servidor gravar as salas e fechar as ligações antes do SIGKILL
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }     # 250 WebSockets + descarregamentos em simultâneo: o limite por omissão (1024) é curto
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    ports:
+      - "127.0.0.1:3000:3000"      # só acessível localmente; o público entra pelo nginx
+    volumes:
+      - jogo_data:/data            # utilizadores, ranking e salas
+  # OPCIONAL — o Docker NÃO reinicia sozinho um contentor "unhealthy" (só um que morre). Descomenta para o reiniciar quando o healthcheck falhar 3 vezes:
+  # autoheal:
+  #   image: willfarrell/autoheal:latest
+  #   restart: always
+  #   environment: { AUTOHEAL_CONTAINER_LABEL: all, AUTOHEAL_INTERVAL: 10 }
+  #   volumes: [ "/var/run/docker.sock:/var/run/docker.sock" ]
+volumes:
+  jogo_data:

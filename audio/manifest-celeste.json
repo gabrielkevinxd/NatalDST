@@ -1,0 +1,90 @@
+﻿[
+    {
+        "id":  "titulo_abertura",
+        "ficheiro":  "audio/voz/titulo_abertura.mp3",
+        "texto":  "Bem-vindo à aldeia do Pai Natal! Escreve o teu nome e ajuda o técnico da dstelecom a ligar o Natal.",
+        "gatilho":  "Cena Title: ao abrir o jogo",
+        "duracao_s":  5.46,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "intro_1",
+        "ficheiro":  "audio/voz/intro_1.mp3",
+        "texto":  "Véspera de Natal. Na aldeia do Pai Natal, a internet deixou de funcionar.",
+        "gatilho":  "Intro, painel 1 (legenda: Véspera de Natal…)",
+        "duracao_s":  4.18,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "intro_2",
+        "ficheiro":  "audio/voz/intro_2.mp3",
+        "texto":  "Os pedidos das crianças chegam por Wi-Fi. Sem cobertura de fibra, não há forma de eles chegarem!",
+        "gatilho":  "Intro, painel 2 (legenda: pedidos por Wi-Fi)",
+        "duracao_s":  5.46,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "intro_3",
+        "ficheiro":  "audio/voz/intro_3.mp3",
+        "texto":  "Mas há esperança: um técnico da dstelecom faz-se à estrada para levar fibra ótica à casa do Pai Natal!",
+        "gatilho":  "Intro, painel 3 (legenda: há esperança)",
+        "duracao_s":  6.11,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "roe_ligado",
+        "ficheiro":  "audio/voz/roe_ligado.mp3",
+        "texto":  "Rede ligada! Agora sobe a cada poste e fixa o cabo.",
+        "gatilho":  "Game: toast \u0027ROE ligado!\u0027",
+        "duracao_s":  3.55,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "poste_fixo",
+        "ficheiro":  "audio/voz/poste_fixo.mp3",
+        "texto":  "Poste fixo! Bom trabalho, técnico da dstelecom.",
+        "gatilho":  "Game: toast \u0027Poste N de M fixo!\u0027",
+        "duracao_s":  3.24,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "pdo_ligado",
+        "ficheiro":  "audio/voz/pdo_ligado.mp3",
+        "texto":  "PDO ligado! Agora puxa o cabo até à casa do Pai Natal.",
+        "gatilho":  "Game: toast \u0027PDO ligado!\u0027",
+        "duracao_s":  4.18,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "renas",
+        "ficheiro":  "audio/voz/renas.mp3",
+        "texto":  "Cuidado com as renas! Perdeste cabo.",
+        "gatilho":  "Game: toast \u0027Uma rena atravessou-se!\u0027",
+        "duracao_s":  2.59,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "vento",
+        "ficheiro":  "audio/voz/vento.mp3",
+        "texto":  "Rajada de vento! Segura-te ao poste!",
+        "gatilho":  "Game: toast \u0027Rajada de vento!\u0027",
+        "duracao_s":  2.59,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "bobina_vazia",
+        "ficheiro":  "audio/voz/bobina_vazia.mp3",
+        "texto":  "Bobina vazia! Volta ao ponto de reabastecimento.",
+        "gatilho":  "Game: toast \u0027Bobina vazia!\u0027",
+        "duracao_s":  3.24,
+        "voz":  "celeste"
+    },
+    {
+        "id":  "vitoria",
+        "ficheiro":  "audio/voz/vitoria.mp3",
+        "texto":  "Natal ligado! A fibra da dstelecom chegou à casa do Pai Natal, e os pedidos das crianças já estão a chegar. Feliz Natal!",
+        "gatilho":  "Cena End: ecrã \u0027Natal ligado!\u0027 (junto ao jingle)",
+        "duracao_s":  7.08,
+        "voz":  "celeste"
+    }
+]

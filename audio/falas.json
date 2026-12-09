@@ -1,0 +1,23 @@
+{
+  "language": "pt-PT",
+  "falas": [
+    { "id": "titulo_abertura", "gatilho": "Cena Title: ao abrir o jogo", "texto": "Bem-vindo à aldeia do Pai Natal! Escreve o teu nome e ajuda o técnico da dstelecom a ligar o Natal." },
+    { "id": "intro_1", "gatilho": "Intro, painel 1 (legenda: Véspera de Natal…)", "texto": "Véspera de Natal. Na aldeia do Pai Natal, a internet deixou de funcionar." },
+    { "id": "intro_2", "gatilho": "Intro, painel 2 (legenda: pedidos por Wi-Fi)", "texto": "Os pedidos das crianças chegam por Wi-Fi. Sem cobertura de fibra, não há forma de eles chegarem!" },
+    { "id": "intro_3", "gatilho": "Intro, painel 3 (legenda: há esperança)", "texto": "Mas há esperança: um técnico da dstelecom faz-se à estrada para levar fibra ótica à casa do Pai Natal!" },
+    { "id": "roe_ligado", "gatilho": "Game: toast 'ROE ligado!'", "texto": "Rede ligada! Agora sobe a cada poste e fixa o cabo." },
+    { "id": "poste_fixo", "gatilho": "Game: toast 'Poste N de M fixo!'", "texto": "Poste fixo! Bom trabalho, técnico da dstelecom." },
+    { "id": "pdo_ligado", "gatilho": "Game: toast 'PDO ligado!'", "texto": "PDO ligado! Agora puxa o cabo até à casa do Pai Natal." },
+    { "id": "renas", "gatilho": "Game: toast 'Uma rena atravessou-se!'", "texto": "Cuidado com as renas! Perdeste cabo." },
+    { "id": "vento", "gatilho": "Game: toast 'Rajada de vento!'", "texto": "Rajada de vento! Segura-te ao poste!" },
+    { "id": "bobina_vazia", "gatilho": "Game: toast 'Bobina vazia!'", "texto": "Bobina vazia! Volta ao ponto de reabastecimento." },
+    { "id": "redes_gancho", "gatilho": "Vídeo redes sociais: gancho (0–2 s)", "texto": "O Pai Natal ficou sem internet!" },
+    { "id": "redes_cta", "gatilho": "Vídeo redes sociais: chamada final", "texto": "Consegues ligar o Natal mais depressa? Comenta o teu tempo!" },
+    { "id": "vitoria", "gatilho": "Cena End: ecrã 'Natal ligado!' (junto ao jingle)", "texto": "Natal ligado! A fibra da dstelecom chegou à casa do Pai Natal, e os pedidos das crianças já estão a chegar. Feliz Natal!" }
+  ],
+  "amostra": {
+    "id": "amostra",
+    "texto": "Véspera de Natal. Na aldeia do Pai Natal, a internet deixou de funcionar. Mas há esperança: um técnico da dstelecom faz-se à estrada para levar fibra ótica à casa do Pai Natal!"
+  },
+  "candidatas": ["eve", "ara", "luna", "celeste", "sal"]
+}

@@ -1,0 +1,88 @@
+# ============================================================================
+# .gitignore — Fibra para o Pai Natal (DS Telecom)
+# Regra de ouro: nada de segredos, dados de utilizadores, cópias de segurança nem media pesada.
+# ============================================================================
+
+# --- segredos e configuração local (só o .env.example vai para o GitHub) -------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.cofre-fibra/
+
+# --- dados em execução (utilizadores, ranking, salas) ---------------------------
+data/
+**/data/
+rooms.json
+rooms.json.*
+auth.json
+auth.json.*
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+
+# --- dependências ---------------------------------------------------------------
+node_modules/
+**/node_modules/
+
+# --- logs e saídas de testes ----------------------------------------------------
+*.log
+npm-debug.log*
+server/test/servidor-*.log
+server/test/caos-servidor-*.log
+server/test/caos-saida-*.txt
+caos-saida-*.txt
+
+# --- cópias de segurança manuais ------------------------------------------------
+*.backup*
+*.backup*.html
+*.backup*.mjs
+index.backup*.html
+host.backup*.html
+server.backup*.mjs
+auth.backup*.mjs
+*.bak
+*.bak*
+audio/*.bak*
+audio/amostras/
+
+# --- gravações e material de verificação pesado ---------------------------------
+# Os vídeos (gravacao\, ~1,6 GB) e as capturas/JSON/logs de verificacao\ ficam só no PC.
+# Do verificacao\ entram apenas os relatórios .md (e os LEIAME).
+gravacao/
+verificacao/**
+!verificacao/**/
+!verificacao/**/*.md
+tools/**/*.png
+!tools/logo-claro.png
+tools/**/*.mp4
+tools/**/*.wav
+tools/**/*.mp3
+tools/**/*.webm
+tools/**/tmp/
+*.mp4
+*.webm
+*.wav
+*.mov
+
+# --- ficheiros temporários e capturas soltas ------------------------------------
+tmp/
+**/tmp/
+*.tmp
+.tmp*
+scratch/
+captura-*.png
+screenshot-*.png
+
+# --- ferramentas do editor / do ambiente de agentes (nunca vão para o repositório)
+.overclock-app/
+.claude/
+.vscode/
+.idea/
+
+# --- sistema --------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
