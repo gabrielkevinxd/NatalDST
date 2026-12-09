@@ -148,6 +148,7 @@ Copia [`.env.example`](.env.example) para `.env` (na pasta do jogo ou em `server
 | `MAX_PLAYERS` | `300` | Jogadores por sala. |
 | `GONE_AFTER_S` / `PURGE_AFTER_S` / `FINISH_GRACE_S` | `150` / `1800` / `120` | Quanto tempo um telemóvel desligado ainda conta para o fim da ronda / só é apagado depois disto / ainda se aceita o resultado após o fim. |
 | `MIN_FINISH_S` / `COUNTDOWN_S` / `ROUND_LIMIT_S` | `35` / `5` / `720` | Tempo mínimo plausível de uma fase / contagem / limite da corrida. |
+| `INTRO_S` | `20` | Segundos da história (painéis + narração) que passa nos telemóveis ANTES da contagem; o servidor soma-os à hora de partida, por isso todos partem juntos. `0` desliga a história. |
 | `MAX_ROOMS`, `JOIN_TIMEOUT_S`, `WS_PING_S`, `PERSIST_ROOMS` | `20`, `10`, `15`, `1` | Limites e persistência (ver `.env.example`). |
 | `DATA_DIR` | `./data` | Utilizadores, ranking persistente e `rooms.json`. No Docker fica fixo em `/data` (volume). |
 | `AUTH_ENABLED`, `AUTH_DOMAIN`, `AUTH_SECRET`, `AUTH_SESSION_DAYS`, `AUTH_CODE_MINUTES` | `0`, `dstelecom.pt`, —, `30`, `10` | Login por email. `AUTH_SECRET` (≥ 16 caracteres) é obrigatório com o login ligado. |

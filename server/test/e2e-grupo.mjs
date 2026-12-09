@@ -1,6 +1,9 @@
 // Corrida em grupo de ponta a ponta, com browsers reais (Chromium) e o servidor a correr de verdade:
 //   1 ecrã principal 1920x1080  +  5 telemóveis emulados (toque, paisagem)  que entram pelo URL descodificado do QR.
 // Duas rondas na mesma sala. Ritmos diferentes, uma queda de ligação a meio, um jogador que não termina.
+// Fluxo v2: ao carregar em Começar os telemóveis veem a HISTÓRIA (Intro com painéis + narração) sincronizada pelo servidor (INTRO_S, aqui 20 s) e só depois a contagem;
+// quem recarrega a meio da história volta ao painel certo, quem salta espera no lobby até à mesma hora de partida; ao chegar à casa o telemóvel mostra a cena final
+// ("Natal ligado!" + narração + jingle) ANTES do resultado/ranking, e o resultado vai para o servidor logo ao chegar.
 // A sala é a FIXA do evento (DSTELECOM, com HOST_TOKEN): o ecrã principal abre-se com /host#t=TOKEN, um telemóvel entra com o código em minúsculas,
 // um intruso sem token não consegue assumir a sala, e o servidor é morto e reiniciado entre as duas rondas (a sala, a chave e o ranking sobrevivem).
 import { chromium, devices } from 'playwright';
@@ -9,7 +12,7 @@ import { PNG } from 'pngjs';
 import path from 'node:path';
 import fs from 'node:fs';
 // aceleração por GPU (D3D11): com renderização por software, 6 páginas Phaser em simultâneo ficam a ~6 FPS e a corrida arrasta-se
-const GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
+const GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--autoplay-policy=no-user-gesture-required'];   // (sem política de autoplay as falas esperariam por um toque, como num telemóvel antes do primeiro gesto)
 import { startServer, watchPage, check, results, SHOTS, fmt, sleep } from './lib.mjs';
 import { KbDriver, TouchDriver, playLevel, readState, LV } from './pilot.mjs';
 
@@ -20,7 +23,8 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name) });
 const gate = (st, pl) => st <= 0 ? LV.roe : st === 1 ? LV.poles[Math.min(pl, 4)] : st === 2 ? LV.pdo : st === 3 ? LV.door : 5364;
 
 const SALA = 'DSTELECOM', HT = 'e2e-' + Math.random().toString(36).slice(2, 12) + '-token';   // sala fixa do evento e HOST_TOKEN deste teste
-let srv = await startServer(PORT, { FIXED_ROOM: SALA, HOST_TOKEN: HT });
+const INTRO = 20;   // = INTRO_S de produção
+let srv = await startServer(PORT, { FIXED_ROOM: SALA, HOST_TOKEN: HT, INTRO_S: String(INTRO) });
 const browser = await chromium.launch({ headless: true, args: GPU });
 const bag = {}, expectedOffline = [], restartNoise = [];
 
@@ -29,7 +33,7 @@ const PHONES = [
   { name: 'Bruno', w: 844, h: 390, input: 'teclado', r1: { pause: 1200, stall: 0.3 }, r2: { pause: 300 } },
   { name: 'Carla', w: 667, h: 375, input: 'teclado', r1: { pause: 2500, stall: 0.5, mistakes: 0.7 }, r2: { pause: 500, mistakes: 0.4 } },
   { name: 'Diogo', w: 844, h: 390, input: 'teclado', r1: { pause: 800 }, r2: { pause: 0 } },
-  { name: 'Eva', w: 844, h: 390, input: 'teclado', r1: { pause: 600 }, r2: { pause: 100 }, stop1: 2 }
+  { name: 'Eva', w: 568, h: 320, input: 'teclado', r1: { pause: 600 }, r2: { pause: 100 }, stop1: 2 }   // iPhone SE em paisagem
 ];
 
 try {
@@ -122,21 +126,58 @@ try {
 
   /* ---------------- uma ronda ---------------- */
   const stats = { avatarErr: [], posMatch: 0, posTotal: 0, orderOk: 0, orderTotal: 0, domMatch: 0, domTotal: 0, hostSeenOff: false, multi: 0 };
+  // vigia em cada telemóvel: instante (relógio do servidor) em que a Game fica ativa/com controlo, sequência de cenas e instante do ack; reinstala-se depois de um reload
+  const poll = ph => ph.page.evaluate(() => { window.__gameAt = 0; window.__sceneAt = 0; window.__ackAt = 0; window.__seq = []; let last = ''; clearInterval(window.__gt); window.__gt = setInterval(() => {
+    const f = window.__fibra, sm = f.game.scene, g = sm.getScene('Game'), ia = sm.isActive('Game'), nowS = Date.now() + f.MP.offset;
+    if (!window.__sceneAt && ia) window.__sceneAt = Date.now(); if (!window.__gameAt && ia && g.controlEnabled) window.__gameAt = Date.now();
+    if (!window.__ackAt && f.MP.ack) window.__ackAt = nowS;
+    const it = sm.getScene('Intro'), sc = sm.getScenes(true).map(s => s.sys.settings.key).filter(k => k !== 'HUD' && k !== 'PDO').join('+'), k = sc + (sc === 'Intro' && it ? '#' + it.idx : '');
+    if (k !== last) { last = k; window.__seq.push({ t: nowS, k }); } }, 5); });
   async function round(no) {
     say('--- ronda ' + no + ': a carregar em "Começar corrida"');
-    for (const ph of phones) await ph.page.evaluate(() => { window.__gameAt = 0; window.__sceneAt = 0; clearInterval(window.__gt); window.__gt = setInterval(() => { const sm = window.__fibra.game.scene, g = sm.getScene('Game'), ia = sm.isActive('Game'); if (!window.__sceneAt && ia) window.__sceneAt = Date.now(); if (!window.__gameAt && ia && g.controlEnabled) window.__gameAt = Date.now(); }, 5); });
+    for (const ph of phones) await poll(ph);
     await host.click('#btnStart');
     await host.waitForFunction(() => document.body.dataset.phase === 'countdown', null, { timeout: 5000 });
+    // ---- a história: o ecrã principal mostra-a e os telemóveis passam-na ao mesmo tempo
+    const hi = await host.evaluate(() => ({ intro: document.getElementById('count').classList.contains('intro'), txt: document.getElementById('storyTxt').textContent, disp: getComputedStyle(document.getElementById('story')).display }));
+    check('ronda ' + no + ': ecrã principal mostra a história ("A história está a passar nos telemóveis") antes da contagem', hi.intro && hi.disp !== 'none' && hi.txt.length > 20, JSON.stringify(hi));
+    await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__fibra.game.scene.isActive('Intro') || window.__fibra.game.scene.isActive('MPLobby') && window.__fibra.MP.phase === 'countdown', null, { timeout: 4000 })));
+    await sleep(1500);
+    const iPh = await Promise.all(phones.map(ph => ph.page.evaluate(() => { const sm = window.__fibra.game.scene, it = sm.getScene('Intro'); return { intro: sm.isActive('Intro'), group: !!(it && it.group), idx: it && it.idx, introMs: window.__fibra.MP.introMs }; })));
+    check('ronda ' + no + ': os 5 telemóveis estão na história (Intro de grupo, painel 1) com INTRO_S = ' + INTRO + ' s', iPh.every(p => p.intro && p.group && p.idx === 0 && p.introMs === INTRO * 1000), JSON.stringify(iPh));
+    if (no === 1) {   // a Carla salta a história (vai para o lobby até à contagem) e o Bruno recarrega a página a meio: voltam no sítio certo
+      const car = phones[2], bru = phones[1], r = await readState(car.page);
+      await car.page.touchscreen.tap(r.rect.l + 800 * r.rect.w / 960, r.rect.t + 38 * r.rect.h / 540);
+      await car.page.waitForFunction(() => window.__fibra.game.scene.isActive('MPLobby') && window.__fibra.MP.skipRound === window.__fibra.MP.round, null, { timeout: 4000 });
+      const sk = await car.page.evaluate(() => ({ txt: window.__fibra.game.scene.getScene('MPLobby').big.text, intro: window.__fibra.game.scene.isActive('Intro') }));
+      check('Carla: "Saltar" leva ao ecrã de espera ("Prepara-te!") e não volta à história (a partida continua a ser à mesma hora para todos)', sk.txt === 'Prepara-te!' && !sk.intro, JSON.stringify(sk));
+      await sleep(INTRO * 1000 * 0.36 - 1500 - 300);
+      say('Bruno: a recarregar a página a meio da história');
+      await bru.page.reload({ waitUntil: 'load' });
+      await bru.page.waitForFunction(() => window.__fibra && window.__fibra.MP.joined && window.__fibra.game.scene.isActive('Intro'), null, { timeout: 20000 });
+      await poll(bru);
+      const rl = await bru.page.evaluate(() => ({ idx: window.__fibra.game.scene.getScene('Intro').idx, tocou: window.__fibra.Voz.log.filter(e => e.ev === 'playing').map(e => e.id) }));
+      check('Bruno: recarregou a meio da história e voltou ao painel certo (não ao 1.º) sem repetir a fala que já passou', rl.idx >= 1 && !rl.tocou.includes('intro_1'), JSON.stringify(rl));
+    }
+    // sequência de painéis no Ana (tem de ver os 3 painéis por ordem e depois a contagem, nos instantes do servidor)
+    await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__fibra.game.scene.isActive('MPLobby') && window.__fibra.MP.startAt - window.__fibra.MP.now() <= 4500, null, { timeout: 40000, polling: 50 })));
+    const cnPh = await phones[1].page.evaluate(() => ({ phase: window.__fibra.MP.phase, num: window.__fibra.game.scene.getScene('MPLobby').lastN }));
+    check('ronda ' + no + ': depois da história os telemóveis passam à contagem decrescente (MPLobby)', cnPh.phase === 'countdown' && cnPh.num >= 1 && cnPh.num <= 5, JSON.stringify(cnPh));
+    await shot(phones[0].page, 'mp-03b-contagem-telemovel.png');
     const cn = await host.textContent('#cn');
-    check('ronda ' + no + ': contagem decrescente visível no ecrã principal', /^[1-5]$/.test(cn.trim()), 'mostra ' + cn);
-    await sleep(2200); const cnPh = await phones[1].page.evaluate(() => ({ phase: window.__fibra.MP.phase, num: window.__fibra.game.scene.getScene('MPLobby').lastN }));
-    check('ronda ' + no + ': telemóveis em contagem decrescente (MPLobby)', cnPh.phase === 'countdown' && cnPh.num >= 1 && cnPh.num <= 5, JSON.stringify(cnPh));
+    check('ronda ' + no + ': contagem decrescente visível no ecrã principal (depois da história)', /^[1-5]$/.test(cn.trim()) && !(await host.evaluate(() => document.getElementById('count').classList.contains('intro'))), 'mostra ' + cn);
     await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__gameAt > 0, null, { timeout: 15000, polling: 20 })));
-    const at = await Promise.all(phones.map(ph => ph.page.evaluate(() => ({ at: window.__gameAt, start: window.__fibra.MP.startAt, off: window.__fibra.MP.offset }))));
+    const at = await Promise.all(phones.map(ph => ph.page.evaluate(() => ({ at: window.__gameAt, start: window.__fibra.MP.startAt, off: window.__fibra.MP.offset, seq: window.__seq, i0: window.__fibra.MP.introStart, ie: window.__fibra.MP.introEnd }))));
+    {   // Ana (nunca recarregou, não saltou): painéis 0 → 1 → 2 → contagem → jogo, nos instantes do servidor
+      const a = at[0], ks = a.seq.map(x => x.k), t1 = a.seq.find(x => x.k === 'Intro#1'), t2 = a.seq.find(x => x.k === 'Intro#2'), tl = a.seq.slice().reverse().find(x => x.k === 'MPLobby');
+      const d = [t1.t - a.i0, t2.t - a.i0, tl.t - a.i0].map(v => Math.round(v / 100) / 10);
+      check('ronda ' + no + ': Ana vê Intro#0 → #1 → #2 → MPLobby (contagem) → Game, nos instantes do servidor (27 % / 61 % / 100 % de ' + INTRO + ' s, ±0,8 s)', /Intro#0.*Intro#1.*Intro#2.*MPLobby.*Game/.test(ks.join('>')) && Math.abs(d[0] - INTRO * 0.27) < 0.8 && Math.abs(d[1] - INTRO * 0.61) < 0.8 && Math.abs(d[2] - INTRO) < 0.8, ks.join(' > ') + ' | ' + d.join(' / ') + ' s');
+      check('ronda ' + no + ': ninguém parte antes da hora do servidor (controlo ativo ≥ startAt + 1,3 s em todos, incluindo quem saltou e quem recarregou)', at.every(x => x.at + x.off >= x.start + 1300 - 40), at.map(x => Math.round(x.at + x.off - x.start - 1300) + 'ms').join(', '));
+    }
     const spread = Math.round(Math.max(...at.map(a => a.at + a.off)) - Math.min(...at.map(a => a.at + a.off)));
     const lateness = at.map(a => Math.round(a.at + a.off - a.start));   // instante local corrigido com o desvio do relógio do servidor
     const sceneSpread = await Promise.all(phones.map(ph => ph.page.evaluate(() => window.__sceneAt))).then(v => Math.max(...v) - Math.min(...v));
-    check('ronda ' + no + ': arranque sincronizado — controlo ativo em todos os telemóveis com diferença ≤ 250 ms', spread <= 250, 'dispersão ' + spread + ' ms (criação da cena: ' + sceneSpread + ' ms); controlo ativo ' + lateness.map(v => (v - 1300) + 'ms').join(', ') + ' depois do instante do servidor (+1,3 s de cena de saída da carrinha)');
+    check('ronda ' + no + ': arranque sincronizado (depois da história, da contagem, do salto e do reload) — controlo ativo em todos os telemóveis com diferença ≤ 250 ms', spread <= 250, 'dispersão ' + spread + ' ms (criação da cena: ' + sceneSpread + ' ms); controlo ativo ' + lateness.map(v => (v - 1300) + 'ms').join(', ') + ' depois do instante do servidor (+1,3 s de cena de saída da carrinha)');
     say('arrancou; dispersão ' + spread + ' ms');
 
     const ac = new AbortController(); let shotMid = false, shotPhone = false, dropDone = false, reloadDone = false, finishedAt = {};
@@ -167,7 +208,7 @@ try {
             say('Bruno: a recarregar a página a meio da corrida');
             await ph.page.reload({ waitUntil: 'load' });
             await ph.page.waitForFunction(() => window.__fibra && window.__fibra.MP.joined, null, { timeout: 20000 });
-            ph.pidAfterReload = await ph.page.evaluate(() => window.__fibra.MP.pid);
+            ph.pidAfterReload = await ph.page.evaluate(() => window.__fibra.MP.pid); await poll(ph);
             await ph.page.waitForFunction(() => window.__fibra.game.scene.isActive('Game'), null, { timeout: 20000 });
           }
         }
@@ -203,6 +244,7 @@ try {
       const eva = await readState(phones[4].page);
       const hs0 = await host.evaluate(() => window.__host.state);
       check('ronda 1: com 4 de 5 chegados a corrida continua (Eva ainda por terminar)', hs0.phase === 'racing' && !hs0.players.find(p => p.name === 'Eva').fin && eva.polesDone === 2, 'poste ' + eva.polesDone);
+      await phones[0].page.waitForFunction(() => window.__fibra.game.scene.isActive('MPEnd'), null, { timeout: 45000 });   // a cena final do Pai Natal passa primeiro (≈ 10 s)
       await sleep(1500); await shot(phones[0].page, 'mp-06-telemovel-espera-outros.png');
       const waitTxt = await phones[0].page.evaluate(() => ({ s: window.__fibra.game.scene.getScenes(true).map(x => x.sys.settings.key), ack: window.__fibra.MP.ack && window.__fibra.MP.ack.place }));
       check('quem chegou vê o seu resultado e espera pelos outros (MPEnd com confirmação do servidor)', waitTxt.s.includes('MPEnd') && waitTxt.ack >= 1, JSON.stringify(waitTxt));
@@ -218,7 +260,7 @@ try {
 
   async function verifyEnd(no, final, expectDnf) {
     const rk = final.ranking;
-    await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__fibra.MP.phase === 'ended' && window.__fibra.MP.results && window.__fibra.game.scene.isActive('MPEnd'), null, { timeout: 10000 })));
+    await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__fibra.MP.phase === 'ended' && window.__fibra.MP.results && window.__fibra.game.scene.isActive('MPEnd'), null, { timeout: 45000 })));   // quem acabou há pouco ainda vê a cena final: o ranking só aparece depois dela
     const per = await Promise.all(phones.map(async ph => ({ name: ph.spec.name, d: await ph.page.evaluate(() => { const f = window.__fibra; return { results: f.MP.results, ack: f.MP.ack, pid: f.MP.pid, pub: f.MP.pub, local: { t: Math.round(f.State.timeMs), d: f.State.deerHits, r: f.State.remEnd, fin: f.State.finished }, calc: f.calcScore }; }) })));
     const norm = r => JSON.stringify(r.map(x => [x.id, x.name, x.pos, x.score, x.timeMs, x.finished]));
     check('ronda ' + no + ': ranking final igual nos 5 telemóveis e no ecrã principal', per.every(p => norm(p.d.results) === norm(rk)), rk.map(r => (r.pos || '–') + '.' + r.name + ' ' + r.score).join(' | '));
@@ -235,8 +277,14 @@ try {
     check('ronda ' + no + ': tabela do ecrã principal mostra o mesmo ranking (posição, nome, pontos)', rows.length === rk.length && rows.every((r, i) => r.nm === rk[i].name && r.pos === (rk[i].pos ? String(rk[i].pos) : '–') && (rk[i].finished ? r.pts.replace(/\s/g, '') === rk[i].score.toLocaleString('pt-PT').replace(/\s/g, '') : /não terminou/.test(r.pts))), rows.map(r => r.pos + ' ' + r.nm + ' ' + r.pts).join(' | '));
     const vit = await host.evaluate(() => window.__host.Voz.log.filter(e => e.ev === 'playing' && e.id === 'vitoria').length);
     check('ronda ' + no + ': narração de vitória no ecrã principal', vit >= 1);
-    const vozTel = await Promise.all(phones.map(ph => ph.page.evaluate(() => ({ dis: window.__fibra.Voz.disabled, playing: window.__fibra.Voz.log.filter(e => e.ev === 'playing').length }))));
-    check('ronda ' + no + ': telemóveis sem narração (Voz desligada em grupo, 0 falas a tocar)', vozTel.every(v => v.dis && v.playing === 0), JSON.stringify(vozTel));
+    const vozTel = await Promise.all(phones.map(ph => ph.page.evaluate(() => ({ playing: window.__fibra.Voz.log.filter(e => e.ev === 'playing').map(e => e.id), fin: window.__fibra.State.finished }))));
+    const grp = ['intro_1', 'intro_2', 'intro_3', 'vitoria'];
+    check('ronda ' + no + ': narração nos telemóveis só da história e da vitória (sem as falas dos avisos da corrida)', vozTel.every(v => v.playing.every(id => grp.includes(id))) && vozTel.filter(v => v.fin).every(v => v.playing.includes('vitoria')) && vozTel.filter(v => v.fin).length >= 1, JSON.stringify(vozTel.map(v => v.playing.join('+'))));
+    // cena final antes do resultado: nos telemóveis que terminaram e não recarregaram a página, Game → End → MPEnd, com o ack do servidor ANTES de a cena final começar e a cena final a durar a narração
+    const seqs = await Promise.all(phones.map(ph => ph.page.evaluate(() => { const q = window.__seq || [], e = q.findIndex(x => x.k === 'End'), m = q.findIndex(x => x.k === 'MPEnd'); return { k: q.map(x => x.k), end: e >= 0 ? q[e].t : 0, mp: m >= 0 ? q[m].t : 0, ack: window.__ackAt, fin: window.__fibra.State.finished }; })));
+    const okSeq = seqs.map((s, i) => ({ n: phones[i].spec.name, s })).filter(x => x.s.fin && !(no === 2 && x.n === 'Bruno'));
+    check('ronda ' + no + ': quem terminou vê a cena final (End) ANTES do ranking (MPEnd), com o resultado já confirmado pelo servidor quando ela começa: ' + okSeq.map(x => x.n).join(', '),
+      okSeq.length >= 1 && okSeq.every(x => /Game.*End.*MPEnd/.test(x.s.k.join('>')) && x.s.ack > 0 && x.s.ack <= x.s.end + 50 && x.s.mp - x.s.end >= 8000), okSeq.map(x => x.n + ': ack ' + (x.s.ack - x.s.end) + ' ms vs End, End dura ' + (x.s.mp - x.s.end) + ' ms').join(' | '));
   }
 
   const r1 = await round(1);
@@ -255,7 +303,7 @@ try {
     const pidsBefore = await Promise.all(phones.map(ph => ph.page.evaluate(() => window.__fibra.MP.pid)));
     say('a matar o servidor com a ronda 1 terminada e a reiniciá-lo…');
     const dataDir = srv.dataDir; srv.stop(); await sleep(2500);
-    srv = await startServer(PORT, { FIXED_ROOM: SALA, HOST_TOKEN: HT, DATA_DIR: dataDir });
+    srv = await startServer(PORT, { FIXED_ROOM: SALA, HOST_TOKEN: HT, DATA_DIR: dataDir, INTRO_S: String(INTRO) });
     await host.waitForFunction(() => window.__host.H.ready && window.__host.H.ready !== window.__r0, null, { timeout: 30000 });
     const rd = await host.evaluate(() => ({ room: window.__host.H.ready.room, key: window.__host.H.ready.key, phase: window.__host.state && window.__host.state.phase, rk: window.__host.state && window.__host.state.ranking && window.__host.state.ranking.length, round: window.__host.state && window.__host.state.round }));
     check('servidor morto e reiniciado: o ecrã principal volta sozinho à MESMA sala DSTELECOM, com a mesma chave, a ronda 1 e o ranking', rd.room === SALA && rd.key === keyBefore && rd.phase === 'ended' && rd.rk === nRank && rd.round === 1, JSON.stringify(rd));

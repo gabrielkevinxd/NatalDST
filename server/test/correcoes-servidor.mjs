@@ -300,6 +300,36 @@ async function salaFixa() {
   check('HOST_TOKEN com caracteres que o endereço /host#t=… estraga (+ / =) é recusado no arranque e a mensagem explica porquê', f9.exited && f9.code === 1 && /caracteres que o endereço/.test(f9.out), 'exit ' + f9.code);
 }
 
+/* ---------------------------- 6. história (INTRO_S) antes da contagem ---------------------------- */
+async function historia() {
+  console.log('— História em grupo: o servidor reserva INTRO_S antes da contagem —');
+  // INTRO_S=3, COUNTDOWN_S=2: startAt = agora + 5 s; todos os telemóveis (e quem reconecta a meio) recebem a mesma hora de partida e os dois tempos
+  const p = nextPort(), srv = await startServer(p, { INTRO_S: '3', COUNTDOWN_S: '2' });
+  const { h, ready } = await host(p); const room = ready.room;
+  check('h:ready indica introMs (3000) e countdownMs (2000)', ready.t === 'h:ready' && ready.introMs === 3000 && ready.countdownMs === 2000, JSON.stringify({ i: ready.introMs, c: ready.countdownMs }));
+  const a = await joinP(p, room, 'Ana'), b = await joinP(p, room, 'Bruno');
+  J(h, { t: 'host:start' });
+  const ca = await wait(a.w, m => m.t === 'countdown'), cb = await wait(b.w, m => m.t === 'countdown');
+  check('countdown leva introMs/cdMs e a MESMA hora de partida para todos; startAt ≈ agora + INTRO_S + COUNTDOWN_S (5 s)', ca && cb && ca.startAt === cb.startAt && ca.introMs === 3000 && ca.cdMs === 2000 && Math.abs(ca.startAt - ca.now - 5000) < 300, JSON.stringify({ intro: ca && ca.introMs, cd: ca && ca.cdMs, falta: ca && ca.startAt - ca.now }));
+  await sleep(1200);
+  const r = await joinP(p, room, 'Ana', a.j.pid);   // reconecta a meio da história: o estado traz startAt, introMs e cdMs (a intro retoma no painel certo)
+  check('quem reconecta a meio da história recebe o mesmo startAt, introMs e cdMs (retoma no painel certo, sem avançar a partida)', r.j && r.j.t === 'joined' && r.j.phase === 'countdown' && r.j.startAt === ca.startAt && r.j.introMs === 3000 && r.j.cdMs === 2000, JSON.stringify({ phase: r.j && r.j.phase, same: r.j && r.j.startAt === ca.startAt, i: r.j && r.j.introMs }));
+  const hs = last(h, 'h:state'); check('o ecrã principal recebe introMs/cdMs no h:state', hs && hs.phase === 'countdown' && hs.introMs === 3000 && hs.cdMs === 2000, JSON.stringify({ i: hs && hs.introMs, c: hs && hs.cdMs }));
+  await sleep(3000);   // t ≈ 4,2 s: já passou a história mas ainda não é a hora de partida (5 s)
+  check('durante a história/contagem a ronda ainda NÃO começou (fase countdown até ao startAt)', last(h, 'h:state').phase === 'countdown' && !r.w.msgs.some(m => m.t === 'phase' && m.phase === 'racing'));
+  const ph = await wait(r.w, m => m.t === 'phase' && m.phase === 'racing', 3000); check('a ronda passa a racing só na hora de partida (≈ 5 s depois do Começar)', !!ph && ph.now >= ca.startAt - 80, ph ? 'racing ' + (ph.now - ca.startAt) + ' ms depois do startAt' : 'nunca');
+  check('o tempo mínimo de fim continua medido a partir do startAt (sem contar a história): finish a 1 s é recusado', (J(r.w, { t: 'finish', timeMs: 1000, dh: 0, rem: 50 }), !!(await wait(r.w, m => m.t === 'finish:reject' && m.reason === 'too_fast'))));
+  for (const w of [h, a.w, b.w, r.w]) try { w.close(); } catch (e) {}
+  srv.stop();
+  // valores por omissão de produção (INTRO_S não definido = 20 s) e INTRO_S=0 (sem história)
+  const p2 = nextPort(), s2 = await startServer(p2, { INTRO_S: '' }); const x = await host(p2); const y = await joinP(p2, x.ready.room, 'Zé'); J(x.h, { t: 'host:start' });
+  const cz = await wait(y.w, m => m.t === 'countdown'); check('omissão de produção: INTRO_S = 20 s (startAt ≈ agora + 25 s)', cz && cz.introMs === 20000 && cz.cdMs === 5000 && Math.abs(cz.startAt - cz.now - 25000) < 300, JSON.stringify({ i: cz && cz.introMs, falta: cz && cz.startAt - cz.now }));
+  x.h.close(); y.w.close(); s2.stop();
+  const p3 = nextPort(), s3 = await startServer(p3, { INTRO_S: '0' }); const x3 = await host(p3); const y3 = await joinP(p3, x3.ready.room, 'Zé'); J(x3.h, { t: 'host:start' });
+  const c0 = await wait(y3.w, m => m.t === 'countdown'); check('INTRO_S=0 desliga a história (startAt ≈ agora + 5 s, introMs 0)', c0 && c0.introMs === 0 && Math.abs(c0.startAt - c0.now - 5000) < 300, JSON.stringify({ i: c0 && c0.introMs, falta: c0 && c0.startAt - c0.now }));
+  x3.h.close(); y3.w.close(); s3.stop();
+}
+
 const ONLY = process.env.ONLY || '';   // ONLY=sala corre só a secção da sala fixa (desenvolvimento)
 if (!ONLY || ONLY === 'http') await httpStatic();
 if (!ONLY || ONLY === 'lotacao') await lotacao();
@@ -307,6 +337,7 @@ if (!ONLY || ONLY === 'ciclo') await ciclo();
 if (!ONLY || ONLY === 'persistencia') await persistencia();
 if (!ONLY || ONLY === 'limites') await limites();
 if (!ONLY || ONLY === 'sala') await salaFixa();
+if (!ONLY || ONLY === 'historia') await historia();
 const bad = results.filter(r => !r.ok);
 console.log(`\nCorreções (servidor): ${results.length - bad.length}/${results.length} verificações OK`);
 fs.mkdirSync(path.join(SHOTS, 'correcoes'), { recursive: true }); fs.writeFileSync(path.join(SHOTS, 'correcoes', 'correcoes-servidor.json'), JSON.stringify(results, null, 1));

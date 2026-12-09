@@ -21,7 +21,8 @@ npx playwright install chromium   # browser usado pelos testes de cliente
 |---|---|
 | `node e2e-individual.mjs` (`--modo=ambos\|http\|file`) | Modo individual por `http` e por `file://`: fase inteira com teclado real, 0 erros de consola, 0 respostas 404, narração (`playing`), ranking local gravado. |
 | `node e2e-toque.mjs` | Partida completa num iPhone SE emulado (paisagem) só com toques: nome, JOGAR, painéis, multitoque nos botões, PDO, ranking. |
-| `node e2e-grupo.mjs` | Ecrã principal 1920×1080 + 5 telemóveis emulados: entram pelo URL **descodificado do QR**, sala fixa `DSTELECOM` com `HOST_TOKEN`, um intruso sem token é recusado, 2 rondas, quedas de ligação, um jogador que não termina, servidor **morto e reiniciado** entre rondas (sala, chave e ranking sobrevivem). |
+| `node e2e-grupo.mjs` | Ecrã principal 1920×1080 + 5 telemóveis emulados: entram pelo URL **descodificado do QR**, sala fixa `DSTELECOM` com `HOST_TOKEN`, um intruso sem token é recusado, 2 rondas, quedas de ligação, um jogador que não termina, servidor **morto e reiniciado** entre rondas (sala, chave e ranking sobrevivem). Fluxo v2: **história sincronizada** (INTRO_S = 20 s) antes da contagem, salto e reload a meio da história, **cena final antes do ranking** e narração nos telemóveis. |
+| `node grupo-v2-shots.mjs` | Capturas e verificações do fluxo de grupo v2 em telemóvel paisagem 844×390 e iPhone SE 568×320 (`verificacaogrupo-v2`): lobby legível, história, contagem, cena final, ranking; o resultado é confirmado antes da cena final e o ranking que chega durante ela só aparece depois. |
 | `node e2e-auth.mjs` | Login com `AUTH_ENABLED=1`: `@dstelecom.pt` aceite, outros domínios recusados, sessão válida no WebSocket, ranking persistente (individual e grupo) que sobrevive a um reinício. O código é lido do log com `AUTH_DEV_LOG=1`; nunca se usa SMTP real. |
 
 ## Correções do evento
@@ -69,12 +70,13 @@ node carga-100.mjs --n 200 --phones 3 --tag 200                  # 200 jogadores
 | Suite | Verificações |
 |---|---|
 | `e2e-auth` | 53/53 |
-| `correcoes-servidor` | 85/85 |
+| `correcoes-servidor` | 94/94 |
 | `correcoes-auth` | 19/19 |
 | `correcoes-cliente` | 54/54 |
 | `e2e-individual` | 14/14 |
 | `e2e-toque` | 9/9 |
-| `e2e-grupo` | 60/60 |
+| `e2e-grupo` | 72/72 |
+| `grupo-v2-shots` | 20/20 |
 | `caos-evento` (250 jogadores) | 10/10 cenários (1, 2, 2b, 2c, 3, 4, 5, 6, 7, 8) |
 
 Números de capacidade (250 jogadores ≈ 8 % de 1 núcleo, ≈ 82 MB, p99 do servidor ≈ 27 ms, 4G/5G simulado sem resultados perdidos) em [`README.md`](../README.md#capacidade-e-resultados-de-testes).

@@ -66,6 +66,7 @@ const CFG = {
   publicUrl: (process.env.PUBLIC_URL || '').trim().replace(/\/+$/, ''),
   maxPlayers: parseInt(argMax, 10) > 0 ? parseInt(argMax, 10) : envInt('MAX_PLAYERS', envInt('MAX_JOGADORES', 300)),   // por sala; também: --max 400
   countdownMs: envInt('COUNTDOWN_S', 5) * 1000,
+  introMs: (() => { const v = parseInt(process.env.INTRO_S, 10); return (Number.isFinite(v) && v >= 0 ? Math.min(v, 60) : 20) * 1000; })(),    // tempo reservado à história (3 painéis + narração) nos telemóveis ANTES da contagem; 0 = sem história. Todos veem-na ao mesmo tempo, por isso ninguém parte à frente
   roundLimitMs: envInt('ROUND_LIMIT_S', 12 * 60) * 1000,   // tempo limite da corrida
   minFinishMs: envInt('MIN_FINISH_S', 35) * 1000,         // tempo mínimo plausível para terminar a fase (só a andar são ≈ 30,5 s a 175 px/s)
   goneAfterMs: envInt('GONE_AFTER_S', 150) * 1000,        // quem está desligado há mais tempo deixa de bloquear o fim da ronda (telemóvel bloqueado, corte de Wi-Fi)
@@ -219,13 +220,13 @@ const pubPlayer = p => ({ id: p.pub, name: p.name, color: p.color, x: Math.round
 function hostState(r) {
   standings(r);
   const list = [...r.players.values()].sort((a, b) => a.order - b.order);
-  const st = { t: 'h:state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, limitAt: r.limitAt, max: CFG.maxPlayers,
+  const st = { t: 'h:state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, limitAt: r.limitAt, introMs: CFG.introMs, cdMs: CFG.countdownMs, max: CFG.maxPlayers,
     players: list.map(pubPlayer), total: racers(r).length, finished: racers(r).filter(p => p.fin).length };
   if (r.phase === 'ended' && r.results) { st.ranking = r.results.ranking; st.reason = r.results.reason; }
   return st;
 }
 function playerState(r, p) {
-  const o = { t: 'state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, late: !!p.late, me: { id: p.pub, name: p.name, fin: p.fin, place: p.place || 0, score: p.score, timeMs: p.timeMs, rem: p.rem, dh: p.dh }, players: racers(r).length };
+  const o = { t: 'state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, introMs: CFG.introMs, cdMs: CFG.countdownMs, late: !!p.late, me: { id: p.pub, name: p.name, fin: p.fin, place: p.place || 0, score: p.score, timeMs: p.timeMs, rem: p.rem, dh: p.dh }, players: racers(r).length };
   if (r.phase === 'racing' || r.phase === 'countdown') { standings(r); o.pos = p.pos || 0; }
   if (r.phase === 'ended' && r.results) o.results = r.results.ranking;
   if (r.phase === 'lobby') o.names = racers(r).map(q => q.name).slice(0, 40);
@@ -260,9 +261,9 @@ function startRound(r) {
   for (const [id, p] of r.players) if (isPurgeable(p, t0) || (!p.ws && p.late)) r.players.delete(id);   // limpa só quem desapareceu há muito tempo (um ecrã bloqueado no lobby NÃO sai da sala)
   if (!racers(r).length) return false;
   for (const p of r.players.values()) resetPlayer(p);
-  r.finishCount = 0; r.results = null; r.amendCount = 0; r.phase = 'countdown'; r.startAt = now() + CFG.countdownMs; r.limitAt = r.startAt + CFG.roundLimitMs;
+  r.finishCount = 0; r.results = null; r.amendCount = 0; r.phase = 'countdown'; r.startAt = now() + CFG.introMs + CFG.countdownMs; r.limitAt = r.startAt + CFG.roundLimitMs;
   log('sala', r.code, 'ronda', r.round, 'a começar com', racers(r).length, 'jogadores');
-  toPlayers(r, { t: 'countdown', now: now(), startAt: r.startAt, round: r.round });
+  toPlayers(r, { t: 'countdown', now: now(), startAt: r.startAt, round: r.round, introMs: CFG.introMs, cdMs: CFG.countdownMs });
   pushHost(r); snapSoon(100); return true;
 }
 function endRound(r, reason) {
@@ -394,7 +395,7 @@ function onHost(ws, m) {
     if (r.hostWs && r.hostWs !== ws) { r.hostWs.meta = null; try { r.hostWs.close(4000, 'substituido'); } catch (e) {} }
     r.hostWs = ws; ws.meta = { role: 'host', room: r.code }; clearTimeout(ws.joinT); r.lastActive = now();
     const joinUrl = `${BASE_URL}/?sala=${r.code}`;
-    send(ws, { t: 'h:ready', room: r.code, key: r.hostKey, joinUrl, qr: `/qr/${r.code}.svg`, base: BASE_URL, lan: !CFG.publicUrl, max: CFG.maxPlayers, countdownMs: CFG.countdownMs, fixed: !!CFG.fixedRoom });
+    send(ws, { t: 'h:ready', room: r.code, key: r.hostKey, joinUrl, qr: `/qr/${r.code}.svg`, base: BASE_URL, lan: !CFG.publicUrl, max: CFG.maxPlayers, countdownMs: CFG.countdownMs, introMs: CFG.introMs, fixed: !!CFG.fixedRoom });
     return pushHost(r);
   }
   if (!r) return send(ws, { t: 'error', code: 'no_host', msg: 'Ecrã principal sem sala.' });

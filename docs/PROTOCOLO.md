@@ -34,7 +34,7 @@ Referência do que o servidor (`server/server.mjs`, `server/auth.mjs`) fala com 
 | `joined` | Resposta ao `join` | `pid` (id **secreto** de sessão), `pub` (id público), mais o estado: `room`, `phase`, `round`, `startAt`, `late`, `me`, `players`, `names` (lobby), `pos` (corrida), `results` (fim). |
 | `state` | Estado completo | Igual ao anterior, sem `pid`/`pub`. |
 | `roster` | Lobby (≤ 2×/s) | `n`, `names[0..40]`. |
-| `countdown` | Início da ronda | `startAt` (instante absoluto do servidor), `round`. |
+| `countdown` | Início da ronda | `startAt` (instante absoluto do servidor), `round`, `introMs` (história nos telemóveis, `INTRO_S`), `cdMs` (contagem). A história corre de `startAt − cdMs − introMs` a `startAt − cdMs`; a contagem nos últimos `cdMs`. `state`/`h:state` também levam `introMs` e `cdMs`. |
 | `phase` | Passagem a corrida | `phase: 'racing'`. |
 | `me` | Durante a corrida | `pos`, `of`, `done`, `prog` (só quando muda). |
 | `finish:ack` | `finish` aceite | `place`, `of`, `score`, `timeMs`, `dh`, `rem`, `parts` (tempo/renas/cabo). |
@@ -60,14 +60,14 @@ Referência do que o servidor (`server/server.mjs`, `server/auth.mjs`) fala com 
 
 | `t` | Campos principais |
 |---|---|
-| `h:ready` | `room`, `key`, `joinUrl`, `qr` (`/qr/<sala>.svg`), `base`, `lan`, `max`, `countdownMs`, `fixed`. |
+| `h:ready` | `room`, `key`, `joinUrl`, `qr` (`/qr/<sala>.svg`), `base`, `lan`, `max`, `countdownMs`, `introMs`, `fixed`. |
 | `h:state` | `room`, `phase`, `round`, `startAt`, `limitAt`, `max`, `players[]` (`id`, `name`, `color`, `x`, `prog`, `st`, `pl`, `pdo`, `dh`, `rem`, `fin`, `place`, `score`, `timeMs`, `conn`, `late`, `pos`), `total`, `finished`, e `ranking`/`reason` no fim. Enviado a ≤ 4 Hz (1 Hz no fim) e só se o anterior já foi despachado. |
 
 O ranking e o ecrã principal só mostram ids **públicos**; o `pid` secreto nunca sai do telemóvel a que pertence.
 
 ## Fases da sala
 
-`lobby` → `countdown` (5 s) → `racing` → `ended` → (`host:newround`) → `lobby` …
+`lobby` → `countdown` (`INTRO_S` s de história + 5 s de contagem) → `racing` → `ended` → (`host:newround`) → `lobby` …
 
 ## Códigos de `error`
 
