@@ -228,7 +228,7 @@ function hostState(r) {
 function playerState(r, p) {
   const o = { t: 'state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, introMs: CFG.introMs, cdMs: CFG.countdownMs, late: !!p.late, me: { id: p.pub, name: p.name, fin: p.fin, place: p.place || 0, score: p.score, timeMs: p.timeMs, rem: p.rem, dh: p.dh }, players: racers(r).length };
   if (r.phase === 'racing' || r.phase === 'countdown') { standings(r); o.pos = p.pos || 0; }
-  if (r.phase === 'ended' && r.results) o.results = r.results.ranking;
+  if (r.phase === 'ended' && r.results) { o.results = r.results.ranking; o.reason = r.results.reason; }   // o motivo (anfitriao, tempo-limite…) também chega a quem volta a ligar-se depois do fim: o telemóvel mostra "Jogo encerrado pelo anfitrião"
   if (r.phase === 'lobby') o.names = racers(r).map(q => q.name).slice(0, 40);
   return o;
 }

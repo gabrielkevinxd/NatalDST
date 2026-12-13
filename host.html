@@ -110,14 +110,19 @@
   #count .n { font-size: 30rem; line-height: 1; text-shadow: 0 0.5rem 0 var(--teal), 0 0 3rem rgba(2,139,166,0.8); animation: pop 0.9s ease-out; }
   #count .t { font-size: 3rem; color: var(--ouro); }
   @keyframes pop { from { transform: scale(1.7); opacity: 0.2; } 30% { opacity: 1; } to { transform: scale(1); } }
-  /* a história (intro) passa nos telemóveis antes da contagem: aqui mostra-se a mesma história e o tempo que falta */
-  #story { display: none; flex-direction: column; align-items: center; text-align: center; gap: 1.6rem; max-width: 62rem; padding: 0 2rem; }
+  /* a história de Natal (intro) passa aqui, com narração, antes da contagem; os telemóveis mostram a mesma história em silêncio */
+  #count.intro { background: rgba(1,17,43,0.95); }
+  #story { display: none; flex-direction: column; align-items: center; text-align: center; gap: 1.1rem; width: 100%; padding: 0 2rem; }
   #count.intro #story { display: flex; } #count.intro #cn, #count.intro #ct { display: none; }
-  #story .sh { font-size: 2.4rem; color: var(--ouro); }
-  #story .sd { font-size: 3.2rem; line-height: 1.25; min-height: 8.2rem; text-shadow: 0 0.2rem 0 var(--teal); }
-  #story .sp { width: 40rem; max-width: 80vw; height: 1.1rem; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  #story .sh { font-size: 2.2rem; color: var(--ouro); line-height: 1; }
+  #storyFrame { width: 60rem; max-width: 92vw; border: 0.4rem solid var(--teal); background: var(--marinho); box-shadow: 0 0 2.4rem rgba(2,139,166,0.45); line-height: 0; }
+  #storyCv { width: 100%; height: auto; aspect-ratio: 760 / 330; display: block; }
+  #story .sd { font-size: 2.2rem; line-height: 1.25; min-height: 5.6rem; text-shadow: 0 0.18rem 0 var(--teal); white-space: pre-line; max-width: 96vw; }
+  #storyDots { display: flex; gap: 0.9rem; } #storyDots i { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: rgba(248,248,248,0.3); display: block; } #storyDots i.on { background: var(--teal); }
+  #story .sp { width: 40rem; max-width: 80vw; height: 0.9rem; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
   #story .sp i { display: block; height: 100%; width: 0; background: var(--teal); }
-  #story .sc { font-size: 1.9rem; color: var(--azul); white-space: nowrap; }
+  #story .sc { font-size: 1.7rem; color: var(--azul); white-space: nowrap; }
+  #storySound { display: none; font-size: 2rem; padding: 0.7rem 2.6rem; border-radius: 999px; background: var(--teal); border: 0.25rem solid var(--prata); animation: piscar 1.1s ease-in-out infinite; }
   /* ---- modo compacto: acima de 30 jogadores (body.compact) ---- */
   #pack, #lbMore, #rkPager { display: none; }
   body.compact #chips { grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr)); grid-auto-rows: 2rem; gap: 0.35rem; }
@@ -151,7 +156,7 @@
   #end { flex-direction: column; gap: 1rem; min-height: 0; }
   #endHead { display: flex; align-items: center; gap: 1.4rem; flex: none; }
   #endHead h2 { margin: 0; font-size: 3.2rem; text-shadow: 0 0.25rem 0 var(--teal); }
-  #endHead .grow { flex: 1; } #endHead small { font-size: 1.15rem; color: var(--azul); font-weight: normal; }
+  #endHead .grow { flex: 1; } #endHead small { font-size: 1.7rem; color: var(--ouro); }
   #endBody { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.6rem; }
   #podium { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; padding: 1rem 1.4rem 0; min-height: 0; }
   .pod { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 31%; min-width: 0; }
@@ -196,7 +201,7 @@
     <div id="join" class="card">
       <h2>Entra no jogo!</h2>
       <p>Aponta a câmara do telemóvel ao QR code<br>(funciona com Wi-Fi ou com dados móveis 4G/5G)</p>
-      <div id="qrbox"><img id="qr" alt="QR code para entrar na sala"></div>
+      <div id="qrbox"><img id="qr" alt="QR code para jogar"></div>
       <div id="roomCode">----</div>
       <div id="joinUrl">…</div>
       <p class="tip">📱 Mantém o ecrã ligado e a página aberta.<br>iPhone: se não roda, desliga o 🔒 de rotação no Centro de Controlo.</p>
@@ -232,7 +237,7 @@
 
   <section id="end">
     <div id="endHead">
-      <h2>Natal ligado! Resultados</h2><div class="grow"></div><small id="endReason"></small>
+      <h2 id="endTitle">Natal ligado! Resultados</h2><div class="grow"></div><small id="endReason"></small>
     </div>
     <div id="endBody">
       <div id="podium" class="card"></div>
@@ -241,7 +246,7 @@
     <div id="endFoot"><button id="btnNew" class="big" type="button">Nova ronda</button></div>
   </section>
 </div>
-<div id="count"><div id="story"><div class="sh">A história está a passar nos telemóveis</div><div class="sd" id="storyTxt"></div><div class="sp"><i id="storyBar"></i></div><div class="sc" id="storyLeft"></div></div><div class="n" id="cn">5</div><div class="t" id="ct">Prepara-te!</div></div>
+<div id="count"><div id="story"><div class="sh">História de Natal</div><div id="storyFrame"><canvas id="storyCv" width="760" height="330"></canvas></div><div class="sd" id="storyTxt"></div><div id="storyDots"><i></i><i></i><i></i></div><div class="sp"><i id="storyBar"></i></div><div class="sc" id="storyLeft"></div><button id="storySound" type="button">🔊 Ativar som</button></div><div class="n" id="cn">5</div><div class="t" id="ct">Prepara-te!</div></div>
 <div id="toast"></div>
 
 <script>
@@ -356,13 +361,15 @@ const snow = (() => {
     if (x1 <= x0 || y1 <= y0) return; x.putImageData(d, 0, 0);
     const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0);
     $('logoTop').src = o.toDataURL();
+    const dk = document.createElement('canvas'); dk.width = o.width; dk.height = o.height; const dx = dk.getContext('2d'); dx.drawImage(o, 0, 0);
+    dx.globalCompositeOperation = 'source-in'; dx.fillStyle = '#1A1E2A'; dx.fillRect(0, 0, dk.width, dk.height); window.__logoDark = dk;   // logótipo escuro (carrinha da história)
   };
   img.src = LOGO_DATA;
 })();
 
 /* =============== narração e sons (precisam de um gesto do anfitrião) =============== */
 const Voz = {
-  base: 'audio/voz/', ver: /*VOZV*/{}, url(id) { return this.base + id + '.mp3' + (this.ver[id] ? '?v=' + this.ver[id] : ''); }, unlocked: false, ctx: null, cur: null, pending: null, log: [], played: {},
+  base: 'audio/voz/', ver: /*VOZV*/{}, url(id) { return this.base + id + '.mp3' + (this.ver[id] ? '?v=' + this.ver[id] : ''); }, unlocked: false, ctx: null, cur: null, curId: '', pending: null, log: [], played: {},
   note(ev, id, extra) { this.log.push(Object.assign({ t: Math.round(performance.now()), ev, id }, extra || {})); if (this.log.length > 200) this.log.shift(); },
   unlock() {
     if (this.unlocked) return; this.unlocked = true;
@@ -371,14 +378,16 @@ const Voz = {
     this.note('unlock', '');
     if (this.pending) { const id = this.pending; this.pending = null; this.play(id); }
   },
-  play(id) {
-    this.note('call', id);
-    if (!this.unlocked) { this.pending = id; return; }
+  // o = { story: true, offset: ms }: fala da história — se o browser a bloquear NÃO fica à espera (tocaria fora de tempo); mostra-se "Ativar som" e a seguinte toca a horas
+  play(id, o) {
+    o = o || {}; this.note('call', id);
+    if (!this.unlocked) { if (o.story) this.note('blocked', id); else this.pending = id; return; }
     try {
-      if (this.cur) { this.cur.pause(); this.cur = null; }
+      if (this.cur) { this.cur.pause(); this.cur = null; this.curId = ''; }
       const a = new Audio(this.url(id)); a.volume = 1;
-      a.onplaying = () => this.note('playing', id); a.onended = () => { this.note('ended', id); if (this.cur === a) this.cur = null; }; a.onerror = () => this.note('error', id);
-      this.cur = a; const pr = a.play(); if (pr && pr.catch) pr.catch(err => { this.note('fail', id, { err: String(err && err.name) }); if (err && err.name === 'NotAllowedError') { this.unlocked = false; this.pending = id; $('btnSound').classList.add('blink'); } });
+      if (o.offset > 400) a.addEventListener('loadedmetadata', () => { try { if (o.offset / 1000 < a.duration - 0.3) a.currentTime = o.offset / 1000; } catch (e) {} }, { once: true });
+      a.onplaying = () => this.note('playing', id); a.onended = () => { this.note('ended', id); if (this.cur === a) { this.cur = null; this.curId = ''; } }; a.onerror = () => this.note('error', id);
+      this.cur = a; this.curId = id; const pr = a.play(); if (pr && pr.catch) pr.catch(err => { this.note('fail', id, { err: String(err && err.name) }); if (err && err.name === 'NotAllowedError') { this.unlocked = false; if (!o.story) this.pending = id; $('btnSound').classList.add('blink'); } });
     } catch (e) { this.note('fail', id, { err: String(e && e.name) }); }
   },
   tone(f, dur, vol = 0.12, type = 'square') {
@@ -492,7 +501,8 @@ function onState(st) {
   if (changed) {
     if (ph === 'lobby' && !H.welcomed) { H.welcomed = true; Voz.play('titulo_abertura'); }
     if (ph === 'racing' && H.prevPhase === 'countdown') { $('cn').textContent = 'JÁ!'; $('ct').textContent = 'Corre!'; $('count').classList.add('go'); Voz.tone(1047, 0.4, 0.1); setTimeout(() => $('count').classList.remove('go'), 900); }
-    if (ph === 'ended') { Voz.play('vitoria'); Voz.tone(784, 0.2, 0.1, 'triangle'); setTimeout(() => Voz.tone(1047, 0.35, 0.1, 'triangle'), 180); }
+    // fim da ronda: os telemóveis ficam em silêncio, por isso a vitória fala aqui — mas só se alguém chegou à casa (se o anfitrião encerrou o jogo sem chegadas, "Natal ligado!" seria mentira)
+    if (ph === 'ended') { if ((st.ranking || []).some(r => r.finished)) Voz.play('vitoria'); Voz.tone(784, 0.2, 0.1, 'triangle'); setTimeout(() => Voz.tone(1047, 0.35, 0.1, 'triangle'), 180); }
     H.prevPhase = ph; H.lastN = -1; H.endSure = 0; $('btnEnd').classList.remove('sure'); $('btnEnd').textContent = 'Encerrar corrida';
   }
   tickClock();
@@ -615,21 +625,158 @@ function clearRace() { lanes.forEach(L => L.el.remove()); lanes.clear(); rows.fo
 setInterval(() => { const now = performance.now(); lanes.forEach(L => { const moving = now - L.movedAt < 900; L.frame = moving ? (L.frame + 1) % 4 : 0; const pose = !moving ? 'idle' : ['walk1', 'idle', 'walk2', 'idle'][L.frame]; const src = sprite(L.color, pose); if (L.img.getAttribute('src') !== src) L.img.src = src; }); }, 150);
 
 /* ---- relógio: contagem decrescente e tempo de corrida ---- */
-const STORY = ['Véspera de Natal. Na aldeia do Pai Natal, a internet deixou de funcionar…', 'Os pedidos das crianças chegam por Wi-Fi. Sem cobertura de fibra, não há forma de eles chegarem!', 'Mas há esperança: um técnico da dstelecom faz-se à estrada para levar fibra ótica à casa do Pai Natal!'];
+/* =============== a história de Natal no ecrã principal (a mesma dos telemóveis, com narração) ===============
+   Os telemóveis passam a mesma história em SILÊNCIO (180 telemóveis a dizer a mesma coisa seria ruído): a narração (intro_1/2/3) sai só daqui.
+   Tudo é calculado pelo relógio do servidor (startAt − cdMs − introMs = início da história; painéis a 27 % / 61 % / 100 % do tempo, como em index.html),
+   por isso o painel certo aparece mesmo que esta página recarregue a meio. Desenho em canvas 2D com os mesmos desenhos (pixel art) das cenas do jogo. */
+const STORY = ['Véspera de Natal. Na aldeia do Pai Natal, a internet deixou de funcionar…',
+  'Atualmente os pedidos das crianças chegam por Wi-Fi.\nSem cobertura de fibra, não há forma deles chegarem!',
+  'Mas há esperança: um técnico da dstelecom faz-se à estrada\npara levar fibra ótica à casa do Pai Natal!'];
+function drawSanta(p, happy) {
+  const R = 0xc62828, R2 = 0x8e1b1b, WH = 0xf8f8f8, WH2 = 0xd5dde4, SK = 0xf0c4a0, DK = C.noite;
+  p(R, 3, 23, 26, 13); p(R2, 3, 23, 2, 13); p(R2, 27, 23, 2, 13); p(WH, 14, 23, 4, 13); p(DK, 3, 31, 26, 3); p(0xe8c14a, 13, 30, 6, 5); p(DK, 15, 32, 2, 1);
+  p(R, 0, 24, 4, 9); p(R, 28, 24, 4, 9); p(WH, 0, 32, 4, 2); p(WH, 28, 32, 4, 2); p(0x1f6b3a, 0, 34, 4, 2); p(0x1f6b3a, 28, 34, 4, 2);
+  p(SK, 8, 9, 16, 9);
+  p(R, 10, 1, 12, 3); p(R, 8, 3, 16, 4); p(R, 22, 2, 4, 3); p(R, 25, 4, 3, 5); p(WH, 25, 9, 4, 4); p(WH, 6, 6, 20, 3);
+  p(DK, 12, 11, 2, 2); p(DK, 18, 11, 2, 2);
+  if (happy) { p(WH2, 11, 9, 4, 1); p(WH2, 17, 9, 4, 1); }
+  else { p(WH2, 10, 10, 2, 1); p(WH2, 12, 9, 2, 1); p(WH2, 18, 9, 2, 1); p(WH2, 20, 10, 2, 1); }
+  p(0xe89a8a, 9, 13, 2, 2); p(0xe89a8a, 21, 13, 2, 2); p(0xd9806a, 15, 13, 2, 2);
+  p(WH, 7, 15, 18, 4); p(WH, 8, 19, 16, 4); p(WH, 10, 23, 12, 3); p(WH, 12, 26, 8, 2); p(WH2, 10, 15, 12, 1);
+  if (happy) { p(DK, 12, 17, 1, 1); p(DK, 13, 18, 6, 1); p(DK, 19, 17, 1, 1); p(0xc62828, 14, 19, 4, 1); }
+  else { p(DK, 13, 18, 6, 1); p(DK, 12, 19, 1, 1); p(DK, 19, 19, 1, 1); }
+}
+const Story = {
+  F: [0.27, 0.61, 1], VOZ: ['intro_1', 'intro_2', 'intro_3'], DUR: [4.5, 5.8, 6.1],   // fração do tempo em que acaba cada painel; ficheiro e duração (s) da voz de cada um
+  active: false, idx: -1, played: {}, cv: null, cx: null, k: 0, A: null, ms: 0,
+  assets() {   // desenhos pré-calculados (os mesmos das texturas do jogo), uma só vez
+    if (this.A) return this.A;
+    const W0 = 960, H0 = 540, circ = (g, x, y, r, col) => { g.fillStyle = hexs(col); g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); };
+    const mount = (hgt, col, snow, k1, k2, base, a1, a2, ph) => pix(480, hgt, p => {
+      for (let x = 0; x < 480; x++) {
+        const h = Math.round(base + a1 * Math.abs(Math.sin(Math.PI * k1 * x / 480 + ph)) + a2 * Math.abs(Math.sin(Math.PI * k2 * x / 480 + ph * 2.7)) + 5 * Math.sin(2 * Math.PI * 11 * x / 480));
+        p(col, x, hgt - h, 1, h); const cap = Math.round((h - (base + a1 * 0.62)) * 0.45); if (cap > 0) p(snow, x, hgt - h, 1, cap);
+      }
+    }, 2);
+    return (this.A = {
+      sky: pix(760, 330, p => {
+        for (let y = 0; y < 330; y += 4) p(lerpColor(C.marinho, 0x0d3a5c, Math.pow(y / H0, 1.3)), 0, y, 760, 4);
+        const r = mulberry(7);
+        for (let i = 0; i < 150; i++) { const a = 0.25 + r() * 0.7, sz = r() < 0.15 ? 3 : 2, x = Math.floor(r() * W0 / 2) * 2, y = Math.floor(r() * 170) * 2; p(0xffffff, x, y, sz, sz, a); }
+      }, 1),
+      mount: mount(100, 0x0e2848, 0x6f9bbd, 3, 7, 26, 40, 18, 1.4),
+      pines: pix(480, 70, p => { const r = mulberry(21); for (let i = 0; i < 26; i++) drawPine(p, 10 + Math.floor(i * 17.8 + r() * 8), 70, 30 + Math.floor(r() * 30), 0x0b2c3a, 0x2c5a6a); p(0x0b2c3a, 0, 66, 480, 4); }, 2),
+      ground: pix(32, 42, p => {
+        p(0xa9c6da, 0, 0, 32, 42); p(0xe6f2f9, 0, 0, 32, 3); p(0xcbdfec, 0, 3, 32, 2); p(0x8fb0c8, 0, 22, 32, 20); p(0x7b9db7, 0, 34, 32, 8);
+        const r = mulberry(3); for (let i = 0; i < 26; i++) p(r() < 0.5 ? 0xcbdfec : 0x8fb0c8, Math.floor(r() * 31), 5 + Math.floor(r() * 36), 2, 1);
+      }, 2),
+      santa: pix(32, 36, p => drawSanta(p, false), 4),
+      envelope: pix(14, 10, p => { p(0xb9c0c8, 0, 0, 14, 10); p(0xfdfdfd, 1, 1, 12, 8); for (let i = 0; i < 6; i++) { p(0xb9c0c8, 1 + i, 1 + i, 1, 1); p(0xb9c0c8, 12 - i, 1 + i, 1, 1); } p(0xd43a2f, 6, 5, 2, 2); }, 2),
+      van: pix(130, 50, (p, g, s) => {
+        const PR = C.prata, NT = C.noite, SH = 0xcfd5dc;
+        p(NT, 3, 7, 88, 36); p(PR, 4, 8, 86, 34); p(SH, 4, 38, 86, 4);
+        p(NT, 90, 11, 22, 32); p(PR, 90, 12, 21, 30); p(NT, 111, 15, 3, 3);
+        p(NT, 110, 24, 16, 19); p(PR, 110, 25, 15, 17); p(PR, 108, 14, 4, 12); p(SH, 90, 38, 35, 4);
+        p(NT, 93, 15, 9, 10); p(0x3a4a66, 94, 16, 3, 2); p(NT, 104, 15, 8, 10); p(0x3a4a66, 105, 16, 2, 2);
+        p(SH, 90, 12, 1, 30); p(NT, 92, 29, 3, 1); p(0x9aa3ad, 121, 39, 6, 3); p(0xffe9a0, 123, 29, 2, 4); p(0xd43a2f, 4, 30, 1, 5);
+        p(SH, 58, 9, 1, 32); p(NT, 60, 28, 3, 1);
+        for (let i = 0, x = 5; x + 8 <= 90; i++, x += 8) {
+          const y = 19, a = (Math.floor(i / 3) % 2 === 0) ? C.teal : NT, b = a === C.teal ? NT : C.teal, k = i % 3;
+          if (k === 0) p(a, x + 1, y + 1, 6, 6);
+          else if (k === 1) [2, 4, 6, 6, 4, 2].forEach((w, r) => p(b, x + 4 - w / 2, y + 1 + r, w, 1));
+          else [1, 2, 3, 3, 2, 1].forEach((o, r) => { p(a, x + o, y + 1 + r, 2, 1); p(b, x + o + 3, y + 1 + r, 1, 1); });
+        }
+        p(NT, 4, 42, 121, 2);
+        [24, 102].forEach(cx => { circ(g, cx * s, 43 * s, 7 * s, NT); circ(g, cx * s, 43 * s, 3 * s, 0x8a929c); circ(g, cx * s, 43 * s, 1 * s, NT); });
+      }, 2)
+    });
+  },
+  wifi(g, cx, cy, sc, col, slashA, slashW, slashH, slashDy) {   // ícone de Wi-Fi (arcos + ponto) com o traço vermelho "sem rede", como na história do jogo
+    g.save(); g.translate(cx, cy + 23 * sc); g.strokeStyle = g.fillStyle = hexs(col); g.lineWidth = 8 * sc;
+    [46, 31, 16].forEach(r => { g.beginPath(); g.arc(0, 0, r * sc, -140 * Math.PI / 180, -40 * Math.PI / 180); g.stroke(); });
+    g.beginPath(); g.arc(0, 0, 6 * sc, 0, 6.2832); g.fill(); g.restore();
+    g.save(); g.translate(cx, cy + (slashDy || 0)); g.rotate(-40 * Math.PI / 180); g.globalAlpha = slashA; g.fillStyle = '#ff4d4d'; g.fillRect(-slashW / 2, -slashH / 2, slashW, slashH); g.restore();
+  },
+  text(g, s, x, y, size, col, lh) {
+    g.font = 'bold ' + size + 'px "Trebuchet MS","Segoe UI",Verdana,sans-serif'; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const L = s.split('\n'); L.forEach((l, i) => g.fillText(l, x, y + (i - (L.length - 1) / 2) * (lh || size * 1.2)));
+  },
+  fit() {   // resolução do canvas = tamanho no ecrã (nítido em 1080p e em 4K)
+    const cv = this.cv, w = cv.getBoundingClientRect().width || 760, k = Math.max(1, Math.min(3, w * Math.min(2, window.devicePixelRatio || 1) / 760));
+    if (this.k !== k) { this.k = k; cv.width = Math.round(760 * k); cv.height = Math.round(330 * k); }
+  },
+  draw(i, tp) {   // i = painel (0..2), tp = ms desde que o painel começou
+    const g = this.cx, A = this.assets(), k = this.k, tri = (t, d) => { const f = (t % (2 * d)) / d; return f < 1 ? f : 2 - f; };
+    g.setTransform(k, 0, 0, k, -100 * k, -50 * k); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+    const rect = (x, y, w, h, col, a) => { g.globalAlpha = a == null ? 1 : a; g.fillStyle = hexs(col); g.fillRect(x - w / 2, y - h / 2, w, h); g.globalAlpha = 1; };
+    const box = (x, y, w, h, col, sw, scol) => { rect(x, y, w, h, col); g.strokeStyle = hexs(scol); g.lineWidth = sw; g.strokeRect(x - w / 2, y - h / 2, w, h); };
+    if (i === 0) {
+      rect(480, 215, 760, 330, 0x3a2418); rect(480, 350, 760, 60, 0x24160e);
+      box(250, 150, 160, 124, 0x0b2a4a, 6, 0x1c120b); rect(250, 150, 4, 124, 0x1c120b); rect(250, 150, 160, 4, 0x1c120b);
+      for (let n = 0; n < 14; n++) rect(180 + (n * 37) % 140, 96 + (n * 53) % 106, 3, 3, 0xffffff, 0.8);
+      rect(640, 334, 360, 22, 0x5b3d24); rect(480, 362, 14, 36, 0x45301c); rect(800, 362, 14, 36, 0x45301c);
+      rect(660, 232, 230, 150, C.noite); rect(660, 229, 210, 124, C.marinho); rect(660, 314, 34, 20, C.noite);
+      const bl = 1 - 0.75 * tri(tp, 500);
+      this.wifi(g, 660, 208, 0.9, 0x5b6b85, bl, 96, 8);
+      g.globalAlpha = bl; this.text(g, 'SEM REDE', 660, 266, 22, '#ff4d4d'); g.globalAlpha = 1;
+      g.drawImage(A.santa, 390 - 86.4, 262 - 97.2, 172.8, 194.4);
+      const f = Math.pow((tp % 1100) / 1100, 2); rect(376, 218 + 44 * f, 6, 9, 0x7fd6ee, 1 - f);
+    } else if (i === 1) {
+      g.drawImage(A.sky, 100, 50);
+      [[300, 130, 150, 60], [380, 120, 170, 76], [660, 300, 180, 70], [590, 292, 140, 56]].forEach(q => { g.globalAlpha = 0.9; g.fillStyle = '#2a3a55'; g.beginPath(); g.ellipse(q[0], q[1], q[2] / 2, q[3] / 2, 0, 0, 6.2832); g.fill(); g.globalAlpha = 1; });
+      this.wifi(g, 480, 200, 1.5, 0x5b6b85, 1 - 0.7 * tri(tp, 500), 170, 12, 5);
+      [[180, 110], [250, 250], [330, 320], [700, 110], [770, 210], [640, 180], [560, 330], [210, 190], [790, 320]].forEach((q, n) => {
+        const d = 900 + n * 90, f = tri(tp, d), bob = 10 * (1 - Math.cos(Math.PI * f)) / 2;
+        g.save(); g.translate(q[0], q[1] + bob); g.rotate((n % 3 - 1) * 12 * Math.PI / 180); g.scale(1.6, 1.6); g.drawImage(A.envelope, -14, -10); g.restore();
+        this.text(g, '?', q[0] + 24, q[1] - 18 + bob, 18, '#ffd866');
+      });
+      this.text(g, 'Pedidos em espera: ' + (1482300 + 7 * Math.floor(tp / 90)).toLocaleString('pt-PT'), 480, 352, 16, '#ffd866');
+    } else {
+      g.drawImage(A.sky, 100, 50);
+      g.drawImage(A.mount, 0, 0, 760, 200, 100, 130, 760, 200);   // montanhas (tileSprite 760 x 200)
+      const tile = (img, y, h, off) => { const w = img.width; for (let x = 100 - (off % w); x < 860; x += w) g.drawImage(img, 0, 0, w, h, x, y, w, h); };
+      tile(A.pines, 184, 140, 400 * ((tp % 9000) / 9000));
+      g.save(); g.beginPath(); g.rect(100, 320, 760, 60); g.clip(); tile(A.ground, 320, 84, 1280 * ((tp % 9000) / 9000)); g.restore();
+      rect(770, 280, 8, 84, 0x5b3d24); box(754, 244, 150, 40, C.marinho, 2, C.teal); this.text(g, 'Aldeia do\nPai Natal ➜', 754, 244, 13, CSS_PRATA, 13 * 1.1);
+      const f = Math.min(1, tp / 2200), vx = 110 + 220 * (1 - Math.pow(1 - f, 3)), vy = 324 - 2 * tri(tp, 160);
+      g.save(); g.translate(vx, vy); g.drawImage(A.van, 0, -100, 260, 100);
+      const lg = window.__logoDark;
+      if (lg) { const kk = Math.min(64 / lg.width, 14 / lg.height); g.drawImage(lg, 46 - lg.width * kk / 2, -73 - lg.height * kk / 2, lg.width * kk, lg.height * kk); }
+      else { g.fillStyle = '#e3e8ee'; g.fillRect(14, -80, 64, 14); }
+      this.text(g, 'uma rede de fibra,\ntodos os operadores.', 94, -32, 10, '#1A1E2A', 11);
+      g.restore();
+    }
+  },
+  // chamada a cada 150 ms (tickClock) e a cada fotograma enquanto a história passa; é idempotente
+  tick(st) {
+    const ms = st.startAt - srvNow(), cd = st.cdMs || 5000, I = st.introMs | 0, t = Math.max(0, I - (ms - cd));
+    const i = t < I * this.F[0] ? 0 : t < I * this.F[1] ? 1 : 2, start = i ? this.F[i - 1] * I : 0, el = t - start;
+    if (!this.cv) { this.cv = $('storyCv'); this.cx = this.cv.getContext('2d'); }
+    if (this.idx !== i) { this.idx = i; $('storyTxt').dataset.i = String(i); $('storyTxt').textContent = STORY[i]; [...$('storyDots').children].forEach((d, n) => d.classList.toggle('on', n === i)); }
+    $('storyBar').style.width = Math.min(100, t / I * 100) + '%'; $('storyLeft').textContent = 'A corrida começa em ' + Math.ceil(ms / 1000) + ' s — todos partem ao mesmo tempo';
+    // narração: a voz do painel toca quando o painel começa (ou, se o som só foi ativado a meio do painel, a partir do ponto certo); sem som ativado mostra-se "Ativar som" e o resto continua sincronizado
+    Voz.pending = null;   // a saudação do lobby que ficou à espera do primeiro gesto já não faz sentido a meio da história
+    const key = st.round + ':' + i;
+    if (Voz.unlocked && !this.played[key] && el < this.DUR[i] * 1000 - 300) { this.played[key] = 1; Voz.play(this.VOZ[i], { story: true, offset: el }); }
+    $('storySound').style.display = Voz.unlocked ? 'none' : 'inline-block';
+    this.fit(); this.draw(i, el);
+  },
+  enter(st) { if (this.active) return; this.active = true; this.idx = -1; const loop = () => { if (!this.active) return; if (H.st && H.st.phase === 'countdown') this.tick(H.st); requestAnimationFrame(loop); }; requestAnimationFrame(loop); },
+  leave() { if (!this.active) return; this.active = false; this.idx = -1; if (Voz.cur && /^intro_/.test(Voz.curId || '')) { try { Voz.cur.pause(); } catch (e) {} Voz.cur = null; } }
+};
+const CSS_PRATA = '#F8F8F8';
 function tickClock() {
   const st = H.st; if (!st) return;
   if (st.phase === 'countdown') {
     const ms = st.startAt - srvNow(), n = Math.ceil(ms / 1000), cd = st.cdMs || 5000, I = st.introMs | 0, inIntro = I > 0 && ms > cd;
     $('count').classList.remove('go'); $('count').classList.toggle('intro', inIntro);
-    if (inIntro) {   // mesma história dos telemóveis (27 % / 34 % / 39 % do tempo, como no jogo), sem sons; os telemóveis é que falam
-      const t = Math.max(0, I - (ms - cd)), F = [0.27, 0.61, 1], i = t < I * F[0] ? 0 : t < I * F[1] ? 1 : 2;
-      if ($('storyTxt').dataset.i !== String(i)) { $('storyTxt').dataset.i = String(i); $('storyTxt').textContent = STORY[i]; }
-      $('storyBar').style.width = Math.min(100, t / I * 100) + '%'; $('storyLeft').textContent = 'A corrida começa em ' + Math.ceil((ms) / 1000) + ' s — todos partem ao mesmo tempo';
-      $('timer').textContent = '0:00'; return;
+    if (inIntro) {   // a história de Natal passa aqui, com narração; os telemóveis mostram-na em silêncio, ao mesmo tempo
+      Story.enter(st); Story.tick(st); $('timer').textContent = '0:00'; return;
     }
+    Story.leave();
     if (n !== H.lastN) { H.lastN = n; $('cn').style.animation = 'none'; void $('cn').offsetWidth; $('cn').style.animation = ''; $('cn').textContent = n > 0 ? n : 'JÁ!'; $('ct').textContent = n > 0 ? 'Prepara-te!' : 'Corre!'; if (n > 0) Voz.tone(660, 0.12, 0.1); }
     $('timer').textContent = '0:00';
-  } else if (st.phase === 'racing') $('timer').textContent = fmtTime(Math.max(0, srvNow() - st.startAt));
+  } else { Story.leave(); if (st.phase === 'racing') $('timer').textContent = fmtTime(Math.max(0, srvNow() - st.startAt)); }
 }
 setInterval(tickClock, 150);
 
@@ -660,6 +807,7 @@ function renderEnd(st) {
   const rk = st.ranking || [], fin = rk.filter(r => r.finished);
   setCompact(rk.length > COMPACT_N);
   const why = { 'todos-terminaram': 'Todos os jogadores chegaram à casa do Pai Natal.', 'anfitriao': 'Jogo encerrado pelo anfitrião.', 'tempo-limite': 'Terminou o tempo limite da corrida.', 'todos-desligados': 'Os jogadores desligaram-se.' };
+  $('endTitle').textContent = fin.length ? 'Natal ligado! Resultados' : 'Resultados';   // se ninguém chegou à casa, "Natal ligado!" seria mentira
   $('endReason').textContent = st.reason === 'anfitriao' ? 'Jogo encerrado pelo anfitrião' : ((why[st.reason] || '') + ' Ronda ' + st.round);
   const pod = $('podium'); pod.textContent = '';
   const order = [fin[1], fin[0], fin[2]], cls = ['p2', 'p1', 'p3'];
@@ -692,7 +840,7 @@ $('btnEnd').addEventListener('click', () => {      // dois toques para evitar en
 });
 addEventListener('resize', () => { if (H.st) onState(H.st); });
 
-window.__host = { H, Voz, state: null, lanes, rows };
+window.__host = { H, Voz, Story, state: null, lanes, rows };
 paintBackdrop(); connect();
 </script>
 </body>

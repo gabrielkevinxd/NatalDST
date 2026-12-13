@@ -75,9 +75,17 @@ try {
 
   /* ---------------- telemóveis ---------------- */
   const phones = [];
+  const voiceLog = [];   // tudo o que um telemóvel de grupo faria de voz: <audio>.play, new Audio, fetch e pedidos de rede a /audio/voz/ (acumulado no Node: sobrevive às recargas de página)
   async function newPhone(spec) {
     const ctx = await browser.newContext(Object.assign({}, devices['Pixel 7'], { viewport: { width: spec.w, height: spec.h }, screen: { width: spec.w, height: spec.h }, deviceScaleFactor: 2 }));
+    await ctx.exposeBinding('__voiceEvt', (src, e) => { voiceLog.push(spec.name + ': ' + e); });
+    await ctx.addInitScript(() => {
+      const op = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.tagName !== 'VIDEO') window.__voiceEvt('play ' + this.tagName + ' ' + (this.currentSrc || this.src)); return op.apply(this, arguments); };
+      const OA = window.Audio; window.Audio = new Proxy(OA, { construct(t, a) { window.__voiceEvt('new Audio ' + String(a[0] || '').slice(0, 40)); return Reflect.construct(t, a); } });
+      const of = window.fetch; window.fetch = function (u) { try { const x = String(u && u.url || u); if (/\/audio\//.test(x)) window.__voiceEvt('fetch ' + x); } catch (e) {} return of.apply(this, arguments); };
+    });
     const page = await ctx.newPage(); watchPage(page, spec.name, bag);
+    page.on('request', r => { if (/\/audio\/voz\//.test(r.url())) voiceLog.push(spec.name + ': pedido ' + r.url()); });
     return { spec, ctx, page };
   }
   // aviso de rotação em retrato e ausência de scroll
@@ -97,7 +105,7 @@ try {
     await page.waitForFunction(() => window.__fibra && window.__fibra.game.scene.isActive('Title'), null, { timeout: 30000 });
     if (i === 2) check('código em minúsculas (?sala=dstelecom) é aceite: o telemóvel fica na sala DSTELECOM', (await page.evaluate(() => window.__fibra.MP.room)) === SALA, await page.evaluate(() => window.__fibra.MP.room));
     if (i === 0) {
-      check('ecrã inicial do telemóvel mostra "Sala DSTELECOM"', (await page.evaluate(() => window.__fibra.game.scene.getScene('Title').sub.text)).includes(SALA));
+      check('ecrã inicial do telemóvel NÃO mostra "Sala DSTELECOM" (nem DSTELECOM) e o botão/texto dizem JOGAR', await page.evaluate(() => { const T = window.__fibra.game.scene.getScene('Title'), all = [T.sub.text].concat(T.form.filter(o => typeof o.text === 'string').map(o => o.text)).join('|'); return !/DSTELECOM/i.test(T.sub.text) && /Escreve o teu nome e clica em JOGAR/.test(all) && !/ENTRAR/.test(all); }));
       ph.cdp = await ph.ctx.newCDPSession(page);
       const vp = await page.evaluate(() => ({ iw: innerWidth, ih: innerHeight, touch: window.__fibra.game.scale.canvas ? ('ontouchstart' in window) : false }));
       check('telemóvel emulado: toque, paisagem ' + vp.iw + 'x' + vp.ih, vp.touch && vp.iw > vp.ih);
@@ -120,7 +128,7 @@ try {
   const ph0 = await phones[0].page.evaluate(() => ({ n: window.__fibra.MP.n, scene: window.__fibra.game.scene.getScenes(true).map(s => s.sys.settings.key) }));
   check('telemóvel mostra "à espera do início" (MPLobby) com a lista da sala', ph0.scene.includes('MPLobby') && ph0.n === 5, JSON.stringify(ph0));
   const lobTxt = await phones[0].page.evaluate(() => window.__fibra.game.scene.getScene('MPLobby').children.list.filter(o => typeof o.text === 'string').map(o => o.text));
-  check('telemóvel (lobby): mostra "Sala DSTELECOM"', lobTxt.includes('Sala ' + SALA), lobTxt.slice(0, 4).join(' | '));
+  check('telemóvel (lobby): "Olá, Ana!" e NENHUM "Sala DSTELECOM"', lobTxt.includes('Olá, Ana!') && !lobTxt.some(x => /^Salab|DSTELECOM/.test(x)), lobTxt.slice(0, 4).join(' | '));
   await sleep(700);
   await shot(host, 'mp-01-sala-de-espera-qr.png'); await shot(phones[0].page, 'mp-03-telemovel-espera.png');
 
@@ -140,7 +148,7 @@ try {
     await host.waitForFunction(() => document.body.dataset.phase === 'countdown', null, { timeout: 5000 });
     // ---- a história: o ecrã principal mostra-a e os telemóveis passam-na ao mesmo tempo
     const hi = await host.evaluate(() => ({ intro: document.getElementById('count').classList.contains('intro'), txt: document.getElementById('storyTxt').textContent, disp: getComputedStyle(document.getElementById('story')).display }));
-    check('ronda ' + no + ': ecrã principal mostra a história ("A história está a passar nos telemóveis") antes da contagem', hi.intro && hi.disp !== 'none' && hi.txt.length > 20, JSON.stringify(hi));
+    check('ronda ' + no + ': ecrã principal mostra a história (painéis + legenda, com a narração) antes da contagem', hi.intro && hi.disp !== 'none' && hi.txt.length > 20, JSON.stringify(hi));
     await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__fibra.game.scene.isActive('Intro') || window.__fibra.game.scene.isActive('MPLobby') && window.__fibra.MP.phase === 'countdown', null, { timeout: 4000 })));
     await sleep(1500);
     const iPh = await Promise.all(phones.map(ph => ph.page.evaluate(() => { const sm = window.__fibra.game.scene, it = sm.getScene('Intro'); return { intro: sm.isActive('Intro'), group: !!(it && it.group), idx: it && it.idx, introMs: window.__fibra.MP.introMs }; })));
@@ -157,7 +165,7 @@ try {
       await bru.page.waitForFunction(() => window.__fibra && window.__fibra.MP.joined && window.__fibra.game.scene.isActive('Intro'), null, { timeout: 20000 });
       await poll(bru);
       const rl = await bru.page.evaluate(() => ({ idx: window.__fibra.game.scene.getScene('Intro').idx, tocou: window.__fibra.Voz.log.filter(e => e.ev === 'playing').map(e => e.id) }));
-      check('Bruno: recarregou a meio da história e voltou ao painel certo (não ao 1.º) sem repetir a fala que já passou', rl.idx >= 1 && !rl.tocou.includes('intro_1'), JSON.stringify(rl));
+      check('Bruno: recarregou a meio da história e voltou ao painel certo (não ao 1.º) sem repetir a fala que já passou', rl.idx >= 1 && rl.tocou.length === 0, JSON.stringify(rl));
     }
     // sequência de painéis no Ana (tem de ver os 3 painéis por ordem e depois a contagem, nos instantes do servidor)
     await Promise.all(phones.map(ph => ph.page.waitForFunction(() => window.__fibra.game.scene.isActive('MPLobby') && window.__fibra.MP.startAt - window.__fibra.MP.now() <= 4500, null, { timeout: 40000, polling: 50 })));
@@ -278,13 +286,12 @@ try {
     const vit = await host.evaluate(() => window.__host.Voz.log.filter(e => e.ev === 'playing' && e.id === 'vitoria').length);
     check('ronda ' + no + ': narração de vitória no ecrã principal', vit >= 1);
     const vozTel = await Promise.all(phones.map(ph => ph.page.evaluate(() => ({ playing: window.__fibra.Voz.log.filter(e => e.ev === 'playing').map(e => e.id), fin: window.__fibra.State.finished }))));
-    const grp = ['intro_1', 'intro_2', 'intro_3', 'vitoria'];
-    check('ronda ' + no + ': narração nos telemóveis só da história e da vitória (sem as falas dos avisos da corrida)', vozTel.every(v => v.playing.every(id => grp.includes(id))) && vozTel.filter(v => v.fin).every(v => v.playing.includes('vitoria')) && vozTel.filter(v => v.fin).length >= 1, JSON.stringify(vozTel.map(v => v.playing.join('+'))));
-    // cena final antes do resultado: nos telemóveis que terminaram e não recarregaram a página, Game → End → MPEnd, com o ack do servidor ANTES de a cena final começar e a cena final a durar a narração
+    check('ronda ' + no + ': os telemóveis ficam em silêncio (nenhuma fala de voz: nem a história, nem a vitória, nem os avisos) e ninguém tocou/criou/pediu mp3 de voz (' + voiceLog.length + ' eventos de voz em todo o teste até agora)', vozTel.every(v => v.playing.length === 0) && vozTel.filter(v => v.fin).length >= 1 && voiceLog.length === 0, JSON.stringify({ playing: vozTel.map(v => v.playing.join('+')), voiceLog: voiceLog.slice(0, 4) }));
+    // cena final antes do resultado: nos telemóveis que terminaram e não recarregaram a página, Game → End → MPEnd, com o ack do servidor ANTES de a cena final começar e a cena final a durar o jingle (≈ 6,5 s, sem voz no telemóvel)
     const seqs = await Promise.all(phones.map(ph => ph.page.evaluate(() => { const q = window.__seq || [], e = q.findIndex(x => x.k === 'End'), m = q.findIndex(x => x.k === 'MPEnd'); return { k: q.map(x => x.k), end: e >= 0 ? q[e].t : 0, mp: m >= 0 ? q[m].t : 0, ack: window.__ackAt, fin: window.__fibra.State.finished }; })));
     const okSeq = seqs.map((s, i) => ({ n: phones[i].spec.name, s })).filter(x => x.s.fin && !(no === 2 && x.n === 'Bruno'));
     check('ronda ' + no + ': quem terminou vê a cena final (End) ANTES do ranking (MPEnd), com o resultado já confirmado pelo servidor quando ela começa: ' + okSeq.map(x => x.n).join(', '),
-      okSeq.length >= 1 && okSeq.every(x => /Game.*End.*MPEnd/.test(x.s.k.join('>')) && x.s.ack > 0 && x.s.ack <= x.s.end + 50 && x.s.mp - x.s.end >= 8000), okSeq.map(x => x.n + ': ack ' + (x.s.ack - x.s.end) + ' ms vs End, End dura ' + (x.s.mp - x.s.end) + ' ms').join(' | '));
+      okSeq.length >= 1 && okSeq.every(x => /Game.*End.*MPEnd/.test(x.s.k.join('>')) && x.s.ack > 0 && x.s.ack <= x.s.end + 50 && x.s.mp - x.s.end >= 5500), okSeq.map(x => x.n + ': ack ' + (x.s.ack - x.s.end) + ' ms vs End, End dura ' + (x.s.mp - x.s.end) + ' ms').join(' | '));
   }
 
   const r1 = await round(1);

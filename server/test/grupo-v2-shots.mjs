@@ -44,7 +44,7 @@ try {
   await host.click('#btnStart');
   await Promise.all(ph.map(p => p.page.waitForFunction(() => window.__fibra.game.scene.isActive('Intro'), null, { timeout: 4000 })));
   const hi = await host.evaluate(() => ({ intro: document.getElementById('count').classList.contains('intro'), txt: document.getElementById('storyTxt').textContent, vis: getComputedStyle(document.getElementById('story')).display }));
-  check('ecrã principal mostra "A história está a passar nos telemóveis" durante a intro', hi.intro && hi.vis !== 'none' && hi.txt.length > 20, JSON.stringify(hi));
+  check('ecrã principal mostra a história (painéis + legenda) durante a intro', hi.intro && hi.vis !== 'none' && hi.txt.length > 20, JSON.stringify(hi));
   await sleep(2200); for (const p of ph) await shot(p.page, `intro-painel1-${p.spec.tag}.png`); await shot(host, 'intro-ecra-principal.png');
   const st = await ph[0].page.evaluate(() => ({ start: window.__fibra.MP.startAt, intro: window.__fibra.MP.introMs, cd: window.__fibra.MP.cdMs }));
   check('o servidor reservou a intro: startAt − agora ≈ INTRO_S + contagem', st.intro === INTRO * 1000 && st.cd === 5000, JSON.stringify(st));
@@ -65,7 +65,7 @@ try {
   const spread = Math.max(...seq.map(s => s.at)) - Math.min(...seq.map(s => s.at));
   check('arranque sincronizado depois da intro: diferença ≤ 250 ms', spread <= 250, spread + ' ms');
   const voz = await Promise.all(ph.map(p => p.page.evaluate(() => window.__fibra.Voz.log.filter(e => e.ev === 'playing').map(e => e.id))));
-  check('narração da história nos telemóveis: intro_1, intro_2 e intro_3 tocaram', voz.every(v => ['intro_1', 'intro_2', 'intro_3'].every(id => v.includes(id))), JSON.stringify(voz));
+  check('grupo v3: a história passa em SILÊNCIO nos telemóveis (nenhuma fala "playing")', voz.every(v => v.length === 0), JSON.stringify(voz));
   await sleep(500);
 
   // ---- corrida: ambos jogam; o primeiro a acabar vê a cena final e só depois o ranking
@@ -89,9 +89,9 @@ try {
   await ana.waitForFunction(() => window.__fibra.game.scene.isActive('MPEnd'), null, { timeout: 20000 });
   const seqA = await ana.evaluate(() => window.__seq.map(x => x.k)), endAt = await ana.evaluate(() => { const q = window.__seq, e = q.find(x => x.k === 'End'), m = q.find(x => x.k === 'MPEnd'); return m.t - e.t; });
   check('Ana: Game → End → MPEnd (cena final primeiro, depois resultado/ranking)', /Game.*End.*MPEnd/.test(seqA.join('>')), seqA.join(' > '));
-  check('a cena final dura o tempo da narração (≥ 8 s)', endAt >= 8000, endAt + ' ms');
+  check('a cena final dura o jingle e a leitura (≈ 6,5 s, sem voz no telemóvel)', endAt >= 5500 && endAt <= 9000, endAt + ' ms');
   const vA = await ana.evaluate(() => window.__fibra.Voz.log.filter(e => e.ev === 'playing').map(e => e.id));
-  check('narração "vitoria" tocou no telemóvel', vA.includes('vitoria'), JSON.stringify(vA));
+  check('a "vitoria" NÃO toca no telemóvel (é do ecrã principal)', !vA.includes('vitoria') && vA.length === 0, JSON.stringify(vA));
   await sleep(1200);
   await shot(ana, 'ranking-844x390.png');
   const eva = ph[1].page; await eva.waitForFunction(() => window.__fibra.game.scene.isActive('MPEnd'), null, { timeout: 90000 }).catch(() => {});

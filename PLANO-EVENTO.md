@@ -173,6 +173,7 @@ Calendário de referência: **14 dias** entre hoje e o dia D (D = 23/12). **As c
 | **Corrida** | Posição enviada 4×/s (≈ 0,2 KB/s) e mensagens pequenas recebidas (≈ 0,4–0,5 KB/s) | **≈ 0,1 MB** numa corrida de ~2 min |
 | **Fim** | Ranking completo (≈ 31 KB com 200); pode ser reenviado até 10× por ronda se houver resultados tardios | **0,03–0,3 MB** (raro passar de 0,1) |
 | **Login por email** (se ligado) | Pedido de código + verificação + sessão | ≈ 0,02 MB |
+| **Voz em grupo** | Nenhuma: a narração (história e vitória) sai só da TV; o telemóvel **não pré-carrega nem descarrega os mp3 de voz** (provado por teste: zero pedidos a `/audio/voz/`) | **0 MB** |
 | **Modo individual** (se alguém o usar) | Mais 11 vozes em mp3 | + 0,8 MB |
 
 **Total por pessoa: ≈ 0,5–1,5 MB (esperado ≈ 1 MB) numa ronda.** **Mensagem para comunicar: «gasta menos de 2 MB de dados — menos do que uma foto».** Cada ronda extra acrescenta ≈ 0,15 MB.
@@ -242,7 +243,7 @@ Prever **≈ 5 %** das pessoas (≈ 10 em 200) com problemas de dados/cobertura/
 | **T3** | Escrever o nome com acentos (Inês, João) | Teclado não tapa o campo; sem zoom |
 | **T4** | **Lobby de 3 min** com bloqueio de 30 s e com poupança de bateria ligada | Ao acordar continua na lista da TV? (Wake Lock + reconexão) |
 | **T5** | **Arrancar a corrida com o telemóvel adormecido há >45 s** | **Agora:** não é apagado (tolerância 150 s/purga 30 min); volta com o mesmo jogador, sem «Entras na próxima ronda» **[POR PROVAR NO ENSAIO]** |
-| **T6** | Som: clique, salto, sucesso no 1.º toque. **Interruptor de silêncio** ligado e desligado; depois de chamada/alarme/Siri | Ouve-se? Aparece «Toca aqui para ativar o som» no iOS? *Nota: o `audioSession` não foi forçado (silêncio continua a mudar os efeitos).* |
+| **T6** | Som (efeitos curtos; **em grupo o telemóvel não tem voz**: a narração é da TV): clique, salto, sucesso no 1.º toque. **Interruptor de silêncio** ligado e desligado; depois de chamada/alarme/Siri | Ouve-se? Aparece «Toca aqui para ativar o som» no iOS? *Nota: o `audioSession` não foi forçado (silêncio continua a mudar os efeitos).* |
 | **T7** | Multitoque: ▶ + Saltar + outro botão; 4.º dedo | O jogo só lê 3 toques simultâneos (limite conhecido) |
 | **T8** | Com ▶ premido, deslizar a partir da borda | **Não corrigido:** sai do jogo? Reentra? Onde recomeça? |
 | **T9** | Interrupções a meio da corrida: notificação, Centro de Controlo, chamada | Botões presos? Volta e continua? |
@@ -436,7 +437,7 @@ O **plano C antigo (portátil com router local)** foi **descartado**: só servir
 | **H-180 min** | Apoio técnico | Chegar ao local. Smoke: `/healthz` OK (`rooms: 1`); `/api/stats`; último backup; **o ensaio foi limpo** (secção 5.4); VPS B (ou o PC) pronta e **parada** |
 | **H-150** | Apoio técnico + anfitrião | Medir de novo a **cobertura 4G/5G das 4 operadoras** em 4–5 pontos (tabela 3.2). Se uma está má, **avisar já os apoios** |
 | **H-120** | Anfitrião | PC da TV: cabo, **na corrente**, **sem suspensão**, 1920×1080, Chrome/Edge atualizado, som, **4G de reserva ligado**. Abrir `https://DOMINIO/host#t=TOKEN`, **ler o endereço por baixo do QR**: tem de ser `https://…/?sala=DSTELECOM` (nunca `localhost`/`192.168.x.x`; **sem faixa laranja**) |
-| **H-90** | Anfitrião | Confirmar a sala **DSTELECOM**; **guardar o link 🔑 de recuperação**; testar com 2 telemóveis **em 4G, Wi-Fi desligado**; testar o som da TV |
+| **H-90** | Anfitrião | Confirmar a sala **DSTELECOM**; **guardar o link 🔑 de recuperação**; testar com 2 telemóveis **em 4G, Wi-Fi desligado**; testar o som da TV **e a narração da história** (arrancar uma ronda de teste: os 3 painéis têm de falar nas colunas; os telemóveis passam a história em silêncio) |
 | **H-60** | Apoio técnico | Confirmar o plano B (script de troca testado, estado a copiar); **colar as folhas A3** com o QR e o link; distribuir hotspots e telemóveis de reserva |
 | **H-30** | Apoio | **Não abrir ainda o QR ao público** (o lobby em espera apaga o ecrã) |
 | **H-20** | Anfitrião | **Projetar o ecrã do QR** (7.3) + cartaz «**Ecrã sempre aceso · Wi-Fi DESLIGADO · Usa os teus dados móveis**» |
@@ -470,7 +471,7 @@ O **plano C antigo (portátil com router local)** foi **descartado**: só servir
 1. «**Desliguem o Wi-Fi do telemóvel e usem os dados móveis.**»
 2. «**Ecrã aceso até a corrida acabar** — Bloqueio automático: Nunca. **Não recarreguem a página.**»
 3. «**Telemóvel na horizontal**; se não roda, desliguem o cadeado de rotação no Centro de Controlo.»
-4. «**Som ligado** — desliguem o interruptor de silêncio do iPhone.»
+4. «**O som e a história vêm da TV**; os telemóveis ficam em silêncio de propósito (só fazem os efeitos curtos do jogo).» *(Desde o grupo v3 a narração da história e da vitória sai só das colunas do ecrã principal: 180 telemóveis a dizer a mesma coisa seria ruído; os telemóveis nem descarregam os mp3 de voz.)*
 5. «**Uma vez só no QR** — se abriu duas vezes, fecha e volta a abrir uma.»
 6. «Quem não tem dados ou sinal, **levante o braço** — a equipa tem aparelhos e partilha de dados.»
 
@@ -481,7 +482,8 @@ O **plano C antigo (portátil com router local)** foi **descartado**: só servir
 | Problema | Sintoma | Ação imediata (quem) |
 |---|---|---|
 | **Preso em «Roda o telemóvel»** | Aviso não desaparece | iPhone: Centro de Controlo → desligar o **cadeado de rotação**. Android: **rotação automática**. Último recurso: botão **«Não consigo rodar: jogar na vertical»**. Do navegador interno: **«Abrir no Safari/Chrome»** |
-| **Sem som** | Mudo | iPhone: desligar o **interruptor de silêncio**, aumentar o volume, tocar no ecrã («**Toca aqui para ativar o som**»). **Não recarregar** (recomeça o nível). Vários sem som: ignorar — o som principal vem da TV |
+| **Sem som no telemóvel** | Mudo | **É o normal em grupo**: a narração da história e da vitória sai só das colunas da TV; o telemóvel só tem efeitos curtos (iPhone: desligar o **interruptor de silêncio**, aumentar o volume, tocar no ecrã — «**Toca aqui para ativar o som**»). **Não recarregar** (recomeça o nível). Vários sem som: ignorar |
+| **Sem narração na TV** | A história passa em silêncio no ecrã principal e aparece o botão grande «**🔊 Ativar som**» | O browser bloqueou o áudio: **carregar no botão** (a história continua sincronizada; a voz do painel em curso toca a partir do ponto certo). Verificar o volume do PC/TV e a saída de áudio HDMI |
 | **Pessoa não consegue entrar** | Em branco, «A carregar…» ou «Sala não encontrada» | 1) **Desligar o Wi-Fi** e confirmar 4G/5G. 2) Fechar o separador e ler o QR **uma vez**. 3) Abrir no Safari/Chrome. 4) Escrever o link à mão: `https://DOMINIO/?sala=DSTELECOM` ou `/dstelecom`. 5) **Hotspot** ou **telemóvel de reserva** |
 | **Sem sinal / 1 barra** | Não carrega | Mudar de sítio (janelas/portas); **hotspot de outra operadora**; tabela 3.2 |
 | **Sem dados / franquia esgotada / roaming** | «Sem internet»/«Sem ligação» | **Hotspot** ou telemóvel de reserva. O jogo gasta **≈ 1 MB** |
