@@ -5,6 +5,7 @@
 import WebSocket from 'ws';
 import fs from 'node:fs';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { startServer, check, results, sleep } from './lib.mjs';
 
@@ -68,6 +69,27 @@ async function corrida(p, names) {
   check('250 jogadores: ordem estritamente determinada (pontos ↓, tempo ↑, chegada ↑), sem empates por resolver', !!ok, rk && rk.length + ' linhas');
   check('250 jogadores: posições 1..250 sem repetidas e chegadas todas diferentes', rk && noDup(rk) && new Set(rk.map(r => r.arrival)).size === N);
   check('250 jogadores: telemóvel e host mostram a mesma ordem', pr && same(pr.ranking.map(r => r.id), rk.map(r => r.id)));
+  ws.forEach(x => x.w.terminate()); H.h.terminate(); srv.stop();
+}
+
+/* ---- 3. o host mostra o tempo com décimas, igual ao telemóvel ---- */
+{
+  console.log('— desempate: tempo com décimas no host = telemóvel —');
+  const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const grab = f => { const l = fs.readFileSync(path.join(ROOT, f), 'utf8').split(String.fromCharCode(10)).find(x => x.startsWith('const fmtTimeD = ')); return l && new Function('return ' + l.replace('const fmtTimeD = ', '').split('};')[0] + '}')(); };
+  const fh = grab('host.html'), fi = grab('index.html');
+  const hsrc = fs.readFileSync(path.join(ROOT, 'host.html'), 'utf8');
+  check('host.html tem fmtTimeD e usa-o no ranking e no pódio (e já não mostra só m:ss)', !!fh && /fmtTimeD\(r\.timeMs\)/.test(hsrc) && !/fmtTime\(r\.timeMs\)/.test(hsrc));
+  const amostra = [0, 999, 1100, 1500, 1900, 3000, 49300, 49399, 49999, 600000, 3599999];
+  check('mesmo texto de tempo no host e no telemóvel para os mesmos ms (formato m:ss,d)', !!fh && !!fi && amostra.every(ms => fh(ms) === fi(ms)), amostra.map(ms => fh && fh(ms)).join(' '));
+  check('formato exato: 49300 ms → "0:49,3"', fh && fh(49300) === '0:49,3' && fi(49300) === '0:49,3');
+  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'fibra-des-')), p = port++, srv = await startServer(p, ENV(D));
+  const { H, ws } = await corrida(p, ['A', 'B', 'C']);
+  J(ws[0].w, { t: 'finish', timeMs: 1900, dh: 0, rem: 100 }); J(ws[1].w, { t: 'finish', timeMs: 1100, dh: 0, rem: 100 }); J(ws[2].w, { t: 'finish', timeMs: 1500, dh: 0, rem: 100 });
+  const hr = await wait(H.h, m => m.t === 'h:state' && m.phase === 'ended' && m.ranking), pr = await wait(ws[0].w, m => m.t === 'results');
+  const th = hr && hr.ranking.map(r => fh(r.timeMs)), tp = pr && pr.ranking.map(r => fi(r.timeMs));
+  check('mesmo jogador, mesmo texto no host e no telemóvel (ranking real do servidor)', !!th && same(th, tp), th && th.join(' '));
+  check('3 jogadores no mesmo segundo aparecem com tempos diferentes (0:01,1 · 0:01,5 · 0:01,9)', !!th && new Set(th).size === 3 && same(th, ['0:01,1', '0:01,5', '0:01,9']), th && th.join(' '));
   ws.forEach(x => x.w.terminate()); H.h.terminate(); srv.stop();
 }
 
