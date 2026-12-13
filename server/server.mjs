@@ -187,6 +187,8 @@ const sendRaw = (ws, txt) => { if (ws && ws.readyState === 1) { try { ws.send(tx
 const send = (ws, o) => { if (ws && ws.readyState === 1) sendRaw(ws, JSON.stringify(o)); };
 const racers = r => [...r.players.values()].filter(p => !p.late);
 const isGone = (p, t = now()) => !p.ws && p.goneSince && t - p.goneSince > CFG.goneAfterMs;                 // deixa de bloquear o fim da ronda
+// lobby: quem está desligado há mais de GONE_AFTER_S deixa de aparecer e de contar (o lugar fica guardado até PURGE_AFTER_S e, se voltar, reaparece)
+const lobbyList = (r, t = now()) => racers(r).filter(p => !isGone(p, t));
 const isPurgeable = (p, t = now()) => !p.ws && p.goneSince && t - p.goneSince > CFG.purgeAfterMs;           // só estes são apagados da sala
 
 function uniqueName(r, name, selfId) {
@@ -219,9 +221,9 @@ const pubPlayer = p => ({ id: p.pub, name: p.name, color: p.color, x: Math.round
 
 function hostState(r) {
   standings(r);
-  const list = [...r.players.values()].sort((a, b) => a.order - b.order);
+  const t0 = now(), list = [...r.players.values()].filter(p => r.phase !== 'lobby' || p.late || !isGone(p, t0)).sort((a, b) => a.order - b.order);
   const st = { t: 'h:state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, limitAt: r.limitAt, introMs: CFG.introMs, cdMs: CFG.countdownMs, max: CFG.maxPlayers,
-    players: list.map(pubPlayer), total: racers(r).length, finished: racers(r).filter(p => p.fin).length };
+    players: list.map(pubPlayer), total: r.phase === 'lobby' ? lobbyList(r, t0).length : racers(r).length, finished: racers(r).filter(p => p.fin).length };
   if (r.phase === 'ended' && r.results) { st.ranking = r.results.ranking; st.reason = r.results.reason; }
   return st;
 }
@@ -229,7 +231,7 @@ function playerState(r, p) {
   const o = { t: 'state', now: now(), room: r.code, phase: r.phase, round: r.round, startAt: r.startAt, introMs: CFG.introMs, cdMs: CFG.countdownMs, late: !!p.late, me: { id: p.pub, name: p.name, fin: p.fin, place: p.place || 0, score: p.score, timeMs: p.timeMs, rem: p.rem, dh: p.dh }, players: racers(r).length };
   if (r.phase === 'racing' || r.phase === 'countdown') { standings(r); o.pos = p.pos || 0; }
   if (r.phase === 'ended' && r.results) { o.results = r.results.ranking; o.reason = r.results.reason; }   // o motivo (anfitriao, tempo-limite…) também chega a quem volta a ligar-se depois do fim: o telemóvel mostra "Jogo encerrado pelo anfitrião"
-  if (r.phase === 'lobby') o.names = racers(r).map(q => q.name).slice(0, 40);
+  if (r.phase === 'lobby') { const vis = lobbyList(r); o.names = vis.map(q => q.name).slice(0, 40); o.players = vis.length; }
   return o;
 }
 function toHost(r, o) { send(r.hostWs, o); }
@@ -244,7 +246,7 @@ const markHost = r => { r.dirty = true; };            // entradas/saídas em mas
 const markRoster = r => { r.rosterDirty = true; };     // idem para a lista de nomes dos telemóveis (no máximo 2 por segundo)
 function pushRoster(r) { // lobby: lista de nomes para os telemóveis
   if (r.phase !== 'lobby') return;
-  const names = racers(r).map(q => q.name);
+  const names = lobbyList(r).map(q => q.name);
   toPlayers(r, { t: 'roster', n: names.length, names: names.slice(0, 40) });
 }
 
@@ -517,6 +519,10 @@ setInterval(() => {
         const list = standings(r), done = list.filter(p => p.fin).length;
         for (const p of list) if (p.ws && (p.lastPos !== p.pos || p.lastDone !== done)) { p.lastPos = p.pos; p.lastDone = done; send(p.ws, { t: 'me', now: t, pos: p.pos, of: list.length, done, prog: Math.round(p.prog) }); }
       }
+    }
+    if (r.phase === 'lobby') {   // sem ronda a decorrer: apaga quem está desligado há mais de PURGE_AFTER_S e atualiza as listas quando alguém passa a 'desaparecido' (GONE_AFTER_S)
+      let purged = 0; for (const [id, p] of r.players) if (isPurgeable(p, t)) { r.players.delete(id); purged++; }
+      const vis = lobbyList(r, t).length; if (purged || vis !== r.lobbyVis) { r.lobbyVis = vis; r.rosterDirty = true; r.dirty = true; snapSoon(); if (purged) log('sala', r.code, 'purga em lobby:', purged, 'desligado(s) removido(s)'); }
     }
     if (r.rosterDirty && t - (r.lastRoster || 0) >= 500) { r.rosterDirty = false; r.lastRoster = t; pushRoster(r); }
     if (r.dirty && t - r.lastBroadcast >= (r.phase === 'ended' ? 1000 : 240)) pushHost(r);

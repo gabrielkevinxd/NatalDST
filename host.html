@@ -512,7 +512,7 @@ function renderLobby(st) {
   const list = st.players;
   setCompact(list.length > COMPACT_N);
   if (document.body.classList.contains('dense') !== list.length >= 120) document.body.classList.toggle('dense', list.length >= 120);   // 120+ fichas: ainda mais pequenas, para caberem 250-300
-  $('pcount').textContent = list.length + ' / ' + st.max;
+  $('pcount').textContent = list.filter(p => p.conn).length + ' ligados / ' + st.max;
   $('empty').style.display = list.length ? 'none' : 'block';
   const seen = new Set();
   for (const p of list) {
