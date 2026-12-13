@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Guia do Evento de Natal DSTELECOM</title>
+<style>
+  /* Cores lidas do código: const C em index.html e :root em host.html */
+  :root { --teal:#028BA6; --marinho:#01112B; --noite:#1A1E2A; --verde:#103E3C; --prata:#F8F8F8; --azul:#7fa8c2; --ouro:#ffd866; --ok:#5dff7a; --alerta:#c0392b; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Trebuchet MS","Segoe UI",Verdana,sans-serif; color: var(--noite); font-size: 10.5pt; line-height: 1.42; }
+  .page { width: 210mm; height: 297mm; padding: 16mm 15mm 18mm; page-break-after: always; position: relative; overflow: hidden; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 22pt; margin: 0 0 4mm; color: var(--marinho); }
+  h2 { font-size: 15pt; margin: 5mm 0 2mm; color: var(--teal); }
+  h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; color: var(--marinho); }
+  p { margin: 0 0 2.5mm; }
+  .topo { display: flex; align-items: center; justify-content: space-between; background: var(--marinho); margin: -16mm -15mm 7mm; padding: 5mm 15mm; border-bottom: 1.5mm solid var(--teal); }
+  .topo img { height: 9mm; } .topo span { color: var(--ouro); font-weight: bold; font-size: 10pt; }
+  .num { display: inline-block; background: var(--teal); color: #fff; border-radius: 50%; width: 8mm; height: 8mm; text-align: center; line-height: 8mm; font-size: 12pt; margin-right: 2mm; }
+  .caixa { border-radius: 3mm; padding: 3mm 4mm; margin: 3mm 0; border-left: 2mm solid; page-break-inside: avoid; }
+  .info { background: #e6f4f8; border-color: var(--teal); }
+  .aviso { background: #fff4d6; border-color: #e0a800; }
+  .perigo { background: #fde8e6; border-color: var(--alerta); }
+  .ok { background: #e4f6e8; border-color: #2e9e4f; }
+  .caixa b.t { display: block; font-size: 10.5pt; margin-bottom: 1mm; }
+  ul, ol { margin: 1mm 0 2.5mm; padding-left: 5.5mm; } li { margin-bottom: 1mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 9.8pt; page-break-inside: avoid; }
+  th { background: var(--marinho); color: #fff; text-align: left; padding: 1.6mm 2.5mm; }
+  td { padding: 1.6mm 2.5mm; border-bottom: 0.3mm solid #cfd8dc; vertical-align: top; }
+  tr:nth-child(even) td { background: #f3f8fa; }
+  .shot { border: 0.6mm solid var(--marinho); border-radius: 2mm; display: block; width: 100%; }
+  .cap { font-size: 8.5pt; color: #4b5b66; margin: 1mm 0 3mm; text-align: center; }
+  .cols { display: flex; gap: 5mm; } .cols > * { flex: 1; min-width: 0; }
+  .linha { display: flex; gap: 1.5mm; margin: 2mm 0 3mm; }
+  .linha div { flex: 1; text-align: center; padding: 2mm 1mm; font-size: 9pt; font-weight: bold; color: #fff; border-radius: 2mm; }
+  .linha .a { background: var(--teal); } .linha .b { background: var(--marinho); } .linha .c { background: var(--verde); } .linha .d { background: #7a5a00; }
+  .escrever { border: 0.5mm dashed var(--alerta); border-radius: 2mm; height: 14mm; margin: 2mm 0; background: repeating-linear-gradient(transparent 0 6.4mm, #e6b8b3 6.4mm 6.7mm); }
+  kbd { background: var(--marinho); color: #fff; border-radius: 1.2mm; padding: 0.3mm 2mm; font-family: inherit; font-weight: bold; }
+  .cb { display: inline-block; width: 4.2mm; height: 4.2mm; border: 0.5mm solid var(--marinho); border-radius: 1mm; margin-right: 2mm; vertical-align: -0.8mm; }
+  .check li { list-style: none; margin-left: -5.5mm; }
+  .link { font-family: Consolas,monospace; font-weight: bold; color: var(--marinho); }
+  /* capa */
+  .capa { background: linear-gradient(160deg, var(--marinho) 0%, #02203f 60%, var(--teal) 140%); color: #fff; padding: 0; }
+  .capa .in { padding: 22mm 20mm; height: 100%; display: flex; flex-direction: column; }
+  .capa img.logo { width: 90mm; margin-bottom: 25mm; }
+  .capa h1 { color: #fff; font-size: 36pt; line-height: 1.1; } .capa h1 em { color: var(--ouro); font-style: normal; }
+  .capa p.sub { font-size: 14pt; color: var(--azul); }
+  .capa .faixa { margin-top: auto; background: rgba(255,255,255,.08); border: 0.5mm solid var(--teal); border-radius: 4mm; padding: 6mm; }
+  .capa .faixa b { color: var(--ouro); }
+  .capa .estrelas { position: absolute; inset: 0; background-image: radial-gradient(#fff 0.4mm, transparent 0.5mm), radial-gradient(#7fe8ff 0.3mm, transparent 0.4mm); background-size: 23mm 31mm, 37mm 29mm; background-position: 3mm 5mm, 14mm 20mm; opacity: .35; }
+  .capa .in { position: relative; }
+  /* cartaz */
+  .cartaz { background: var(--marinho); color: #fff; text-align: center; padding: 0; }
+  .cartaz .in { padding: 14mm 14mm; height: 100%; display: flex; flex-direction: column; align-items: center; border: 3mm solid var(--teal); }
+  .cartaz img.logo { width: 80mm; margin-bottom: 6mm; }
+  .cartaz h1 { color: var(--ouro); font-size: 30pt; margin: 0 0 2mm; line-height: 1.1; }
+  .cartaz .qr { background: #fff; border-radius: 5mm; padding: 4mm; margin: 5mm 0 3mm; } .cartaz .qr img { width: 118mm; display: block; }
+  .cartaz .url { font-family: Consolas,monospace; font-size: 20pt; font-weight: bold; background: #0a2140; border-radius: 3mm; padding: 2mm 6mm; }
+  .cartaz .dados { background: var(--teal); border-radius: 4mm; font-size: 20pt; font-weight: bold; padding: 3mm 8mm; margin: 6mm 0 4mm; }
+  .cartaz ol { text-align: left; font-size: 17pt; line-height: 1.35; margin: 0; padding-left: 9mm; } .cartaz li { margin-bottom: 2mm; }
+  .cartaz .pe { margin-top: auto; font-size: 11pt; color: var(--azul); }
+</style>
+</head>
+<body>
+
+<!-- ====================== 1. CAPA ====================== -->
+<section class="page capa">
+  <div class="estrelas"></div>
+  <div class="in">
+    <img class="logo" src="logo-claro.png" alt="dstelecom">
+    <h1>Fibra ótica em casa do <em>Pai Natal</em></h1>
+    <p class="sub">Guia da equipa organizadora do evento de Natal DSTELECOM</p>
+    <p style="margin-top:12mm;font-size:12pt">Tudo o que é preciso para montar, abrir a sala, receber cerca de <b style="color:var(--ouro)">180 jogadores</b> nos dados móveis (4G/5G) e fazer a corrida com ranking no ecrã principal, passo a passo e à prova de dúvidas.</p>
+    <div class="faixa">
+      <p><b>Para que serve este documento</b></p>
+      <p>Para quem monta e dirige o evento. Explica o material, como abrir o ecrã do anfitrião, como entram os jogadores, as regras do jogo e o que fazer se algo falhar.</p>
+      <p style="margin:0">Sala única: <b>DSTELECOM</b> · Link para jogadores: <b>natal.devlopereu.com/dstelecom</b> · No fim: cartaz com QR e checklists para imprimir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 2. RESUMO ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Resumo</span></div>
+  <h1>Resumo numa página</h1>
+  <div class="cols">
+    <div>
+      <h3>O que é preciso</h3>
+      <ul>
+        <li>1 PC/portátil com <b>Chrome ou Edge</b> atualizado e ligado à Internet.</li>
+        <li>Projetor ou TV (ecrã principal) e <b>colunas ligadas ao PC</b>.</li>
+        <li>O <b>link do anfitrião</b> (entregue em mão pelo responsável técnico).</li>
+        <li>QR de entrada impresso (cartaz) ou projetado.</li>
+        <li>Cada jogador: o seu telemóvel, com <b>dados móveis</b> ligados.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Quem faz o quê</h3>
+      <table>
+        <tr><th>Quem</th><th>Faz</th></tr>
+        <tr><td>Responsável técnico</td><td>Entrega o link do anfitrião; apoia se o PC falhar.</td></tr>
+        <tr><td>Anfitrião</td><td>Abre o ecrã, ativa o som, carrega em <b>Começar corrida</b> e <b>Nova ronda</b>.</td></tr>
+        <tr><td>Apoio à sala</td><td>Ajuda os jogadores (rodar o telemóvel, dados móveis).</td></tr>
+      </table>
+    </div>
+  </div>
+  <h2>Cronologia do dia</h2>
+  <div class="linha"><div class="a">1 · Montagem</div><div class="b">2 · Teste</div><div class="a">3 · Abrir a sala</div><div class="b">4 · História</div><div class="a">5 · Corrida</div><div class="b">6 · Resultados</div><div class="a">7 · Nova ronda</div></div>
+  <table>
+    <tr><th style="width:30mm">Momento</th><th>O que acontece</th></tr>
+    <tr><td><b>Montagem</b></td><td>PC ligado ao projetor, colunas e carregador; ecrã configurado para não adormecer; Internet do PC a funcionar.</td></tr>
+    <tr><td><b>Teste</b></td><td>Abrir o link do anfitrião, ativar o som, ouvir a narração, ler o QR com um telemóvel de teste e confirmar que o nome aparece na lista.</td></tr>
+    <tr><td><b>Abrir a sala</b></td><td>Projetar o QR. Os jogadores entram, escrevem o nome e carregam em <b>JOGAR</b>. A lista enche-se em tempo real (máximo 300).</td></tr>
+    <tr><td><b>História</b></td><td>O anfitrião carrega em <b>Começar corrida</b>. Passa a história de Natal (≈ 20 s) com narração, só nas colunas.</td></tr>
+    <tr><td><b>Corrida</b></td><td>Contagem de 5 s igual para todos e arranque simultâneo. A corrida termina quando todos chegam ou aos 12 minutos.</td></tr>
+    <tr><td><b>Resultados</b></td><td>Pódio e ranking completo no ecrã principal; cada jogador vê o seu resultado e o ranking no telemóvel.</td></tr>
+    <tr><td><b>Nova ronda</b></td><td>O anfitrião carrega em <b>Nova ronda</b> e repete-se com os mesmos jogadores, na mesma sala.</td></tr>
+  </table>
+  <div class="caixa ok"><b class="t">A regra de ouro</b>Os jogadores jogam no telemóvel; o <b>som e a narração saem só do ecrã principal</b> (os telemóveis ficam em silêncio). Se o PC do anfitrião falhar, há um <b>link de recuperação</b> e um <b>link de reserva</b>.</div>
+</section>
+
+<!-- ====================== 3. MATERIAL ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Material</span></div>
+  <h1><span class="num">3</span>Material necessário</h1>
+  <table>
+    <tr><th style="width:8mm"></th><th>Material</th><th>Notas</th></tr>
+    <tr><td>🖥️</td><td><b>PC ou portátil</b> com Chrome ou Edge atualizado</td><td>Será o ecrã principal. Outros browsers podem falhar com o som ou o ecrã inteiro.</td></tr>
+    <tr><td>📽️</td><td><b>Projetor ou TV</b></td><td>Em modo duplicar/estender para o ecrã principal; o jogo ocupa o ecrã inteiro (F11).</td></tr>
+    <tr><td>🔊</td><td><b>Colunas ligadas ao PC</b></td><td>Toda a narração e a vitória saem daqui. Testar o volume antes de chegar o público.</td></tr>
+    <tr><td>🔌</td><td><b>Carregador do PC</b></td><td>Ligado à corrente durante todo o evento.</td></tr>
+    <tr><td>💡</td><td><b>Ecrã que não adormece</b></td><td>Definições do Windows → Energia: «Nunca» para suspender e desligar ecrã. Desligar o protetor de ecrã.</td></tr>
+    <tr><td>🌐</td><td><b>Internet do PC</b></td><td>Preferir <b>cabo</b>. Ter um <b>hotspot de reserva</b> (partilha de ligação de um telemóvel com dados) à mão.</td></tr>
+    <tr><td>🖨️</td><td><b>QR impresso</b></td><td>O cartaz da última folha deste guia (formato A4), em várias cópias; e/ou o cartaz projetado.</td></tr>
+  </table>
+  <div class="caixa aviso"><b class="t">Os jogadores NÃO precisam de Wi-Fi</b>O jogo funciona pelos <b>dados móveis (4G/5G)</b>. Basta o plafond de dados do telemóvel; o jogo foi pensado para gastar muito pouco (os telemóveis nem descarregam as vozes).</div>
+  <div class="caixa info"><b class="t">Capacidade</b>Cada sala aceita até <b>300 jogadores</b>. Para este evento, cerca de 180 entram todos na sala única <b>DSTELECOM</b>.</div>
+  <h2>Antes de abrir a sala, confirmar</h2>
+  <ul class="check">
+    <li><span class="cb"></span>Chrome/Edge abre o link do anfitrião sem erros.</li>
+    <li><span class="cb"></span>«Ativar som e narração» foi clicado e se ouve nas colunas.</li>
+    <li><span class="cb"></span>O PC está ligado à corrente e o ecrã não adormece.</li>
+    <li><span class="cb"></span>O QR impresso lê-se a 2 m de distância.</li>
+  </ul>
+</section>
+
+<!-- ====================== 4. ANFITRIÃO ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Anfitrião</span></div>
+  <h1><span class="num">4</span>Abrir a sala do anfitrião</h1>
+  <div class="caixa perigo"><b class="t">🔒 Segurança — link do anfitrião</b>
+    O link do anfitrião (<span class="link">/host#t=…</span>) contém uma <b>chave secreta</b>: quem a tiver pode assumir a sala. <b>Não o partilhar, não o projetar, não o enviar por mensagens de grupo.</b>
+    <div class="escrever"></div>
+    <div style="font-size:9pt"><b>Link do anfitrião: entregue em mão pelo responsável técnico.</b> (Espaço para escrever à mão, só se for seguro guardar este papel.)</div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Passo a passo</h3>
+      <ol>
+        <li>No PC do anfitrião, abrir o <b>Chrome ou Edge</b> e colar o link do anfitrião.</li>
+        <li>Carregar em <b>F11</b> para ecrã inteiro, no projetor/TV.</li>
+        <li>Carregar no botão <b>«Ativar som e narração»</b> (canto superior direito). O browser só deixa tocar som depois de um clique. Passa a dizer «Som ligado».</li>
+        <li>Conferir o QR e os jogadores a aparecerem na lista.</li>
+        <li>Carregar em <b>🔑 Link de recuperação</b> (junto ao título): copia um link que retoma a mesma sala noutro PC. <b>Guardar em privado</b> (por exemplo, numa nota pessoal); nunca projetar.</li>
+      </ol>
+    </div>
+    <div>
+      <img class="shot" src="img/lobby-host.png" alt="">
+      <div class="cap">Ecrã do anfitrião à espera de jogadores: QR, lista e <b>Começar corrida</b>.</div>
+    </div>
+  </div>
+  <div class="cols">
+    <div><h3>Ativar som e narração</h3><img class="shot" src="img/intro-host-sem-som.png" alt=""><div class="cap">Antes de ativar o som, aparece também o botão grande «Ativar som» durante a história.</div></div>
+    <div>
+      <h3>Fechei a janela por engano!</h3>
+      <ol>
+        <li>Não entrar em pânico: a sala e os jogadores continuam no servidor.</li>
+        <li>Abrir de novo o <b>link do anfitrião</b> (ou o <b>link de recuperação</b>) no browser.</li>
+        <li>Carregar em <b>Ativar som e narração</b> outra vez.</li>
+        <li>Se abrir em dois separadores, o mais antigo mostra «substituído por outra janela»: fechá-lo.</li>
+      </ol>
+      <div class="caixa aviso"><b class="t">Sem o link não há sala</b>Quem não tiver o link ou a chave vê «Este ecrã precisa do link do anfitrião».</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 5. JOGADORES ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Entrada dos jogadores</span></div>
+  <h1><span class="num">5</span>Como os jogadores entram</h1>
+  <div class="cols" style="align-items:center">
+    <div style="text-align:center">
+      <img src="img/qr-principal.png" style="width:68mm;border:0.6mm solid var(--marinho);border-radius:3mm">
+      <div class="link" style="font-size:10.5pt;margin-top:2mm">https://natal.devlopereu.com/dstelecom</div>
+      <div class="cap"><b>Link principal</b></div>
+    </div>
+    <div>
+      <div style="text-align:center">
+        <img src="img/qr-reserva.png" style="width:42mm;border:0.5mm solid var(--azul);border-radius:2mm">
+        <div class="link" style="font-size:9pt;margin-top:1mm">https://natal2.devlopereu.com/dstelecom</div>
+        <div class="cap"><b>Link de reserva</b> (plano B)</div>
+      </div>
+      <div class="caixa info" style="font-size:9.5pt">Os dois links foram verificados com um pedido HTTP: redirecionam para o jogo na sala DSTELECOM sem erros.</div>
+    </div>
+  </div>
+  <h2>Passos para o jogador</h2>
+  <ol>
+    <li>Abrir a <b>câmara</b> do telemóvel e apontar ao <b>QR</b> (ou escrever o link no browser).</li>
+    <li>Escrever o <b>nome</b> e carregar em <b>JOGAR</b>. O jogador entra sozinho na sala DSTELECOM (não há código a escrever).</li>
+    <li>Esperar na sala com o <b>ecrã ligado</b> e o telemóvel na <b>horizontal</b>. <b>Sem Wi-Fi</b>: usar dados móveis.</li>
+  </ol>
+  <div class="cols">
+    <div class="caixa info"><b class="t"> iPhone</b>
+      <ul><li>Se o ecrã não roda: Centro de Controlo (deslizar do canto superior direito para baixo) e desligar o cadeado 🔒 de <b>bloqueio de orientação</b>.</li><li>Som: os telemóveis ficam em silêncio por desenho; não é avaria.</li><li>Para o ecrã não adormecer: Definições → Ecrã e brilho → Bloqueio automático → <b>Nunca</b>.</li></ul></div>
+    <div class="caixa info"><b class="t"> Android</b>
+      <ul><li>Ativar a <b>rotação automática</b> nas definições rápidas.</li><li>Um toque no aviso «roda o telemóvel» pede ecrã inteiro e horizontal.</li><li>Para o ecrã não adormecer: Definições → Ecrã → Tempo limite → <b>10 min</b> ou mais.</li></ul></div>
+  </div>
+  <div class="cols">
+    <div><img class="shot" style="width:85%;margin:0 auto" src="img/inicio-grupo.png" alt=""><div class="cap">Ecrã de entrada no telemóvel: nome e JOGAR.</div></div>
+    <div><img class="shot" style="width:85%;margin:0 auto" src="img/mp-05-telemovel-a-jogar.png" alt=""><div class="cap">A jogar no telemóvel (horizontal).</div></div>
+  </div>
+</section>
+
+<!-- ====================== 6. REGRAS ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Regras e controlos</span></div>
+  <h1><span class="num">6</span>Regras do jogo e controlos</h1>
+  <div class="caixa ok"><b class="t">Objetivo</b>Levar a fibra ótica desde o <b>ROE</b> (armário de distribuição), ligando-a a cada um dos <b>5 postes</b>, até ao <b>PDO</b> e, depois, puxar o cabo até à <b>casa do Pai Natal</b> e ligar o router. O mais rápido e com mais cabo a sobrar ganha.</div>
+  <div class="cols">
+    <div>
+      <h3>Controlos</h3>
+      <table>
+        <tr><th>Ação</th><th>Teclado</th><th>Telemóvel</th></tr>
+        <tr><td>Andar</td><td>← →</td><td>botões ◀ ▶</td></tr>
+        <tr><td>Subir/descer poste</td><td>↑ ↓</td><td>botões ▲ ▼</td></tr>
+        <tr><td>Saltar</td><td><kbd>Espaço</kbd></td><td>botão <b>Saltar</b></td></tr>
+        <tr><td>Ligar / fixar</td><td><kbd>E</kbd></td><td>botão <b>E</b></td></tr>
+      </table>
+      <p>Para <b>ligar</b> a fibra no ROE, no PDO ou no router, e para <b>fixar</b> o cabo em cada poste, aproxima-te e carrega em <b>E</b>.</p>
+    </div>
+    <div>
+      <h3>Bobina e reabastecimento</h3>
+      <p>A bobina tem <b>100 m</b> de cabo. Se ficar <b>vazia</b>, o jogador não avança («Bobina vazia!»). Tem de recuar a uma <b>caixa de reabastecimento</b> e carregar em <b>E</b>: a bobina volta aos 100 m.</p>
+      <h3>Obstáculos e renas</h3>
+      <ul>
+        <li><b>Neve</b>: andar fica mais lento.</li><li><b>Gelo</b>: escorrega.</li><li><b>Vento</b>: rajadas que empurram (agarrar o poste!).</li><li><b>Troncos e rochas</b>: saltar por cima.</li>
+        <li><b>Renas</b>: ao embater, o jogador perde <b>5 m de cabo</b> e fica atordoado um instante.</li>
+      </ul>
+    </div>
+  </div>
+  <h2>Pontuação</h2>
+  <table>
+    <tr><th>Componente</th><th>Valor</th></tr>
+    <tr><td>Base</td><td><b>5000</b> pontos, menos <b>10</b> por cada segundo de tempo</td></tr>
+    <tr><td>Renas</td><td><b>−150</b> por cada rena em que embateu</td></tr>
+    <tr><td>Cabo que sobra</td><td><b>+25</b> por cada metro de cabo que sobra</td></tr>
+  </table>
+  <h3>Desempate</h3>
+  <p>1.º <b>pontos</b>; 2.º <b>tempo</b> (ao milésimo de segundo); 3.º <b>ordem de chegada ao servidor</b>. O tempo aparece com <b>décimas</b> (por exemplo, 0:50,4), no telemóvel e no ecrã principal.</p>
+  <div class="cols">
+    <div class="caixa aviso"><b class="t">Tempo limite</b>A corrida dura no máximo <b>12 minutos</b>. Quem não chega a tempo aparece no fim do ranking como «não terminou», sem pontos. O anfitrião pode também <b>encerrar a corrida</b>.</div>
+    <div class="caixa info"><b class="t">Tempo mínimo</b>O servidor só aceita resultados com pelo menos <b>35 s</b>; menos é considerado impossível.</div>
+  </div>
+</section>
+
+<!-- ====================== 7. CORRIDA E FIM ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Durante e no fim</span></div>
+  <h1><span class="num">7</span>Durante a corrida e no fim</h1>
+  <div class="cols">
+    <div><img class="shot" src="img/host-sem-sala-corrida.png" alt=""><div class="cap">Corrida: progresso de cada jogador, «Chegaram 0 de 1», cronómetro e <b>Encerrar corrida</b>.</div></div>
+    <div><img class="shot" src="img/host-sem-sala-fim.png" alt=""><div class="cap">Fim: pódio e ranking final. O botão <b>Nova ronda</b> repete na mesma sala.</div></div>
+  </div>
+  <h3>O que o anfitrião faz</h3>
+  <ol>
+    <li><b>Começar corrida</b> quando estiverem todos na lista.</li>
+    <li>Durante a corrida vê a <b>classificação ao vivo</b> e quantos já chegaram.</li>
+    <li>Se for preciso parar (tempo do evento, problema), <b>Encerrar corrida</b>: carregar <b>duas vezes</b>; os ecrãs mostram «Jogo encerrado pelo anfitrião».</li>
+    <li>No fim aparece o <b>pódio</b> e o <b>ranking completo</b>; quem não terminou fica no fim.</li>
+    <li><b>Nova ronda</b> repete com os mesmos jogadores.</li>
+  </ol>
+  <div class="caixa ok"><b class="t">Som</b>Os <b>telemóveis ficam em silêncio</b>; a narração, a história e o «Natal ligado!» saem <b>só do ecrã principal</b>. Os efeitos curtos e a música do jogo ficam nos telemóveis.</div>
+  <h2 style="margin-top:3mm">Tempos do servidor (valores reais do código)</h2>
+  <table>
+    <tr><th>Variável</th><th>Valor</th><th>Significado</th></tr>
+    <tr><td><b>INTRO_S</b></td><td>20 s</td><td>História com narração antes de começar a contagem (máximo 60 s; 0 = sem história).</td></tr>
+    <tr><td><b>COUNTDOWN_S</b></td><td>5 s</td><td>Contagem igual para todos antes do arranque.</td></tr>
+    <tr><td><b>FINISH_GRACE_S</b></td><td>120 s</td><td>Depois do fim da ronda ainda se aceita o resultado de quem estava desligado.</td></tr>
+    <tr><td><b>GONE_AFTER_S</b></td><td>150 s</td><td>Um telemóvel desligado há mais tempo do que isto deixa de impedir o fim da ronda.</td></tr>
+  </table>
+  <p style="font-size:8.5pt;color:#4b5b66">Valores por omissão em <code>server/server.mjs</code>; se a equipa técnica os alterou no servidor, os valores reais podem diferir.</p>
+</section>
+
+<!-- ====================== 8. FAQ ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Resolução de problemas</span></div>
+  <h1><span class="num">8</span>Resolução de problemas</h1>
+  <table>
+    <tr><th style="width:42mm">Problema</th><th>O que fazer</th></tr>
+    <tr><td><b>Não abre</b></td><td>Confirmar que o link está certo (<span class="link">natal.devlopereu.com/dstelecom</span>). Recarregar a página. Experimentar noutro browser (Chrome/Safari). Se continuar, usar o <b>link de reserva</b>.</td></tr>
+    <tr><td><b>Sem rede</b></td><td>No telemóvel: ligar os <b>dados móveis</b>, desligar o modo de poupança de dados e o Wi-Fi sem Internet. Aparece «Sem ligação ao servidor. Verifica a tua internet (Wi-Fi ou 4G)». No PC: cabo ou hotspot de reserva.</td></tr>
+    <tr><td><b>Ecrã bloqueado ou app fechada</b></td><td>Não é grave: ao desbloquear ou reabrir o link, o jogador <b>volta sozinho à sala</b> com o mesmo nome. (Se ficar mais de 2,5 min desligado, deixa de atrasar o fim da ronda, mas o resultado ainda é aceite durante 2 min depois do fim.)</td></tr>
+    <tr><td><b>Sem som no ecrã principal</b></td><td>Carregar em <b>Ativar som e narração</b> (ou no botão grande «Ativar som» durante a história). Verificar o volume do PC e se as colunas são a saída de áudio ativa. Nos telemóveis o silêncio é normal.</td></tr>
+    <tr><td><b>O jogador saiu a meio</b></td><td>Voltar a abrir o link: retoma a corrida com o mesmo nome. Quem entra depois do início da corrida só joga na <b>ronda seguinte</b>.</td></tr>
+    <tr><td><b>O PC do anfitrião foi abaixo</b></td><td>A sala continua no servidor. Noutro PC, abrir o <b>link de recuperação</b> guardado (ou o link do anfitrião, pedido ao responsável técnico), carregar em <b>Ativar som e narração</b>. Os jogadores reconectam sozinhos.</td></tr>
+    <tr><td><b>O ecrã não roda (iPhone)</b></td><td>Desligar o cadeado 🔒 no Centro de Controlo e rodar o telemóvel.</td></tr>
+    <tr><td><b>Plano B: domínio de reserva</b></td><td>Se <span class="link">natal.devlopereu.com</span> falhar, projetar e distribuir o <b>QR de reserva</b> (<span class="link">natal2.devlopereu.com/dstelecom</span>). Confirmar com o responsável técnico antes de mudar a meio da sessão.</td></tr>
+  </table>
+  <div class="caixa perigo"><b class="t">Quando chamar o responsável técnico</b>Se o link do anfitrião não abrir, aparecer «Este ecrã precisa do link do anfitrião», ou se o domínio principal e o de reserva falharem ao mesmo tempo.</div>
+</section>
+
+<!-- ====================== 9. CARTAZ ====================== -->
+<section class="page cartaz">
+  <div class="in">
+    <img class="logo" src="logo-claro.png" alt="dstelecom">
+    <h1>Fibra ótica em casa do Pai Natal</h1>
+    <div style="font-size:15pt;color:var(--azul)">Lê o QR e joga no teu telemóvel!</div>
+    <div class="qr"><img src="img/qr-principal.png" alt="QR"></div>
+    <div class="url">natal.devlopereu.com/dstelecom</div>
+    <div class="dados">📶 Liga os dados móveis</div>
+    <ol>
+      <li><b>Lê o QR</b> com a câmara do telemóvel.</li>
+      <li><b>Escreve o teu nome</b> e carrega em <b>JOGAR</b>.</li>
+      <li><b>Roda o telemóvel</b> na horizontal e <b>não bloqueies o ecrã</b>.</li>
+    </ol>
+    <div class="pe">Sem Wi-Fi · O som sai das colunas principais · DSTELECOM</div>
+  </div>
+</section>
+
+<!-- ====================== 10. CHECKLIST ====================== -->
+<section class="page">
+  <div class="topo"><img src="logo-claro.png" alt=""><span>Guia do Evento · Checklist</span></div>
+  <h1><span class="num">10</span>Checklist imprimível</h1>
+  <div class="cols">
+    <div>
+      <h2>Na véspera</h2>
+      <ul class="check">
+        <li><span class="cb"></span>Chrome/Edge atualizado no PC do anfitrião.</li>
+        <li><span class="cb"></span>Link do anfitrião recebido do responsável técnico (em mão).</li>
+        <li><span class="cb"></span>Testar o link principal e o de reserva (abrem o jogo).</li>
+        <li><span class="cb"></span>Testar com um telemóvel: ler o QR, entrar, ver o nome na lista.</li>
+        <li><span class="cb"></span>Testar o som e a narração nas colunas.</li>
+        <li><span class="cb"></span>Projetor/TV e cabos testados.</li>
+        <li><span class="cb"></span>Cartazes impressos (várias cópias).</li>
+        <li><span class="cb"></span>Hotspot de reserva com dados.</li>
+        <li><span class="cb"></span>Carregador do PC e prolongamento.</li>
+        <li><span class="cb"></span>Ecrã sem suspensão nas definições de energia.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>No dia</h2>
+      <ul class="check">
+        <li><span class="cb"></span>PC ligado à corrente e à Internet (cabo).</li>
+        <li><span class="cb"></span>Abrir o link do anfitrião, F11.</li>
+        <li><span class="cb"></span><b>Ativar som e narração</b> («Som ligado»).</li>
+        <li><span class="cb"></span>Guardar o <b>link de recuperação</b> em privado.</li>
+        <li><span class="cb"></span>QR projetado e cartazes afixados.</li>
+        <li><span class="cb"></span>Avisar: dados móveis, horizontal, ecrã ligado.</li>
+        <li><span class="cb"></span>Lista de jogadores completa.</li>
+        <li><span class="cb"></span><b>Começar corrida</b>.</li>
+        <li><span class="cb"></span>Ver o pódio e o ranking no fim.</li>
+        <li><span class="cb"></span><b>Nova ronda</b> (se houver).</li>
+        <li><span class="cb"></span>No fim: fechar a janela do anfitrião e guardar o material.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="caixa perigo"><b class="t">Não esquecer</b>Nunca projetar nem partilhar o link do anfitrião nem o link de recuperação.</div>
+  <p style="margin-top:6mm;font-size:9pt;color:#4b5b66">Responsável técnico: ______________________ &nbsp;&nbsp; Anfitrião: ______________________ &nbsp;&nbsp; Data: ____ / ____ / ________</p>
+</section>
+
+</body>
+</html>
