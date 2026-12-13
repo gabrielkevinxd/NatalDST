@@ -32,7 +32,7 @@ Para parar: `Ctrl+C`.
 
 1. No portátil ligado à TV/projetor abre `http://localhost:3000/host` (ecrã inteiro com F11). Vês o QR code, o nome **DSTELECOM** em letras grandes e *Sala DSTELECOM* no topo.
 2. Carrega em **Ativar som e narração** para ouvir a narração (o browser só deixa tocar áudio depois de um clique).
-3. Os jogadores apontam a câmara ao **QR code** (ou abrem o link `…/?sala=DSTELECOM`: maiúsculas ou minúsculas, tanto faz), escrevem o nome e esperam. Já podem entrar antes de abrires o ecrã principal: a sala existe desde o arranque do servidor. Aparecem na lista em tempo real.
+3. Os jogadores apontam a câmara ao **QR code** (ou abrem o link `…/?sala=DSTELECOM`: maiúsculas ou minúsculas, tanto faz), escrevem o nome e clicam em **ENTRAR NA SALA** (não há campo de sala: entram sempre direto na sala **DSTELECOM**) e esperam. Já podem entrar antes de abrires o ecrã principal: a sala existe desde o arranque do servidor. Aparecem na lista em tempo real.
 4. Quando estiverem todos, carrega em **Começar corrida**: primeiro passa a **história** (≈ 20 s, nos telemóveis, com narração; o ecrã principal mostra "A história está a passar nos telemóveis"), depois a contagem de 5 segundos igual em todos os ecrãs e a corrida arranca. Quem carregar em *Saltar* espera pela contagem: ninguém parte antes dos outros. Ao ligar a fibra à casa, cada telemóvel mostra a cena final do Pai Natal ("Natal ligado!") e só depois o resultado e o ranking.
 5. A corrida acaba quando todos chegam ou ao fim de 12 minutos; o anfitrião pode **Encerrar corrida** (dois toques). Depois aparece o pódio e o ranking completo (quem não terminou fica no fim). **Nova ronda** repete na mesma sala, com os mesmos jogadores.
 

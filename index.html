@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#01112B">
-<title>Fibra ótica na casa do Pai Natal!</title>
+<title>Fibra ótica em casa do Pai Natal</title>
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; background: #01112B; overflow: hidden; touch-action: none; overscroll-behavior: none;
@@ -94,7 +94,7 @@
 })();
 </script>
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="lgTitle"><form id="lgForm" class="card" novalidate>
-  <div class="brand">DS Telecom • Fibra ótica na casa do Pai Natal</div>
+  <div class="brand">DS Telecom • Fibra ótica em casa do Pai Natal</div>
   <h1 id="lgTitle">Entra com o teu email</h1>
   <div id="lgStep1"><p>Escreve o teu email <b id="lgDom">@dstelecom.pt</b> e enviamos-te um código para entrares.</p>
     <input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nome@dstelecom.pt" aria-label="Email"></div>
@@ -1001,12 +1001,12 @@ function addVan(scene, x, gy, depth = 2) {
   c.add(T(scene, 94, -100 + 68, 'uma rede de fibra,\ntodos os operadores.', 10, CSS.noite, { align: 'center', lineSpacing: -1 }));
   return c;
 }
-function addSign(scene, x, gy, depth = 3) { // placa "esta zona tem fibra"
+function addSign(scene, x, gy, depth = 3) { // placa "A casa do Pai Natal já tem fibra"
   const c = scene.add.container(x, gy).setDepth(depth);
   c.add(scene.add.rectangle(0, -45, 8, 90, 0x8a929c).setStrokeStyle(1, C.noite));
-  c.add(scene.add.rectangle(0, -112, 196, 62, C.marinho).setStrokeStyle(3, C.teal));
-  c.add(scene.add.image(-70, -110, 'wifi').setScale(0.42).setTint(C.teal));
-  c.add(T(scene, 22, -112, 'esta zona\ntem fibra', 19, CSS.prata, { align: 'center', lineSpacing: -2 }));
+  c.add(scene.add.rectangle(0, -112, 250, 66, C.marinho).setStrokeStyle(3, C.teal));
+  c.add(scene.add.image(-100, -110, 'wifi').setScale(0.42).setTint(C.teal));
+  c.add(T(scene, 18, -112, 'A CASA DO PAI NATAL\nJÁ TEM FIBRA', 17, CSS.prata, { align: 'center', lineSpacing: -2 }));
   c.add(scene.add.rectangle(0, -3, 40, 8, 0xeef6fb));
   return c;
 }
@@ -1084,9 +1084,9 @@ class Title extends Phaser.Scene {
     // logótipo oficial (proporção original)
     logoBox(this, W / 2, 58, 390, 92, false, 22);
     if (!Logo.dark) T(this, W / 2, 112, 'espaço reservado para o logótipo oficial', 11, '#7fa8c2', { fontStyle: 'normal' });
-    const tt = this.tt = T(this, W / 2, 148, 'Fibra ótica na casa do Pai Natal!', 44).setStroke(CSS.teal, 7).setShadow(0, 5, CSS.marinho, 0, true, false);
+    const tt = this.tt = T(this, W / 2, MP.active ? 144 : 148, MP.active ? 'Fibra ótica em casa do Pai Natal -\nJogar em Grupo' : 'Fibra ótica em casa do Pai Natal', MP.active ? 32 : 44, CSS.prata, { align: 'center', wordWrap: { width: W - 40 } }).setStroke(CSS.teal, 7).setShadow(0, 5, CSS.marinho, 0, true, false);
     this.tweens.add({ targets: tt, y: 154, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.sub = T(this, W / 2, 198, MP.active ? 'Corrida em grupo — sala ' + MP.room : 'Leva a fibra ótica até à aldeia do Pai Natal e salva o Natal!', 18, MP.active ? '#ffd866' : CSS.prata, OUT(4));
+    this.sub = T(this, W / 2, 198, MP.active ? 'Sala ' + MP.room : 'Leva fibra ótica até à aldeia do Pai Natal e salva o Natal!', 18, MP.active ? '#ffd866' : CSS.prata, OUT(4));
     // campo do nome (input HTML sobreposto ao canvas)
     this.nameW = 300; this.nameH = 40; this.nameY = 272; this.kbOn = false; this.formK = 0; this.form = [];
     const inp = this.inp = document.getElementById('nome') || Object.assign(document.createElement('input'), { id: 'nome' });
@@ -1137,7 +1137,7 @@ class Title extends Phaser.Scene {
     this.form.forEach(o => { try { this.tweens.killTweensOf(o); o.destroy(); } catch (e) {} });
     const F = this.form = [], add = o => { F.push(o); return o; };
     const hI = this.inpH(), act = MP.active ? 'ENTRAR NA SALA' : 'JOGAR';
-    const pr = add(T(this, W / 2, 230, IS_TOUCH ? 'Escreve o teu nome e toca em ' + act : 'Escreve o teu nome e carrega em ' + act + ' (ou Enter)', FS(14), CSS.prata, { backgroundColor: CSS.marinho, padding: { x: 10, y: 4 } }).setDepth(40));
+    const pr = add(T(this, W / 2, 230, 'Escreve o teu nome e clica em ' + act, FS(14), CSS.prata, { backgroundColor: CSS.marinho, padding: { x: 10, y: 4 } }).setDepth(40));
     this.tweens.add({ targets: pr, alpha: 0.6, duration: 700, yoyo: true, repeat: -1 });
     const top = pr.y + pr.height / 2 + 10;          // o campo começa logo abaixo da indicação
     this.nameY = top + hI / 2; const bot = top + hI;

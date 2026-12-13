@@ -97,7 +97,7 @@ try {
     await page.waitForFunction(() => window.__fibra && window.__fibra.game.scene.isActive('Title'), null, { timeout: 30000 });
     if (i === 2) check('código em minúsculas (?sala=dstelecom) é aceite: o telemóvel fica na sala DSTELECOM', (await page.evaluate(() => window.__fibra.MP.room)) === SALA, await page.evaluate(() => window.__fibra.MP.room));
     if (i === 0) {
-      check('ecrã inicial do telemóvel mostra "Corrida em grupo — sala DSTELECOM"', (await page.evaluate(() => window.__fibra.game.scene.getScene('Title').sub.text)).includes(SALA));
+      check('ecrã inicial do telemóvel mostra "Sala DSTELECOM"', (await page.evaluate(() => window.__fibra.game.scene.getScene('Title').sub.text)).includes(SALA));
       ph.cdp = await ph.ctx.newCDPSession(page);
       const vp = await page.evaluate(() => ({ iw: innerWidth, ih: innerHeight, touch: window.__fibra.game.scale.canvas ? ('ontouchstart' in window) : false }));
       check('telemóvel emulado: toque, paisagem ' + vp.iw + 'x' + vp.ih, vp.touch && vp.iw > vp.ih);

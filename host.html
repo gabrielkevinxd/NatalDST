@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fibra ótica na casa do Pai Natal! — Ecrã principal</title>
+<title>Fibra ótica em casa do Pai Natal — Ecrã principal</title>
 <link rel="icon" href="data:,">
 <style>
   :root { --marinho: #01112B; --teal: #028BA6; --noite: #1A1E2A; --prata: #F8F8F8; --azul: #7fa8c2; --ouro: #ffd866; --verde: #5dff7a; --card: rgba(1,17,43,0.86); --font: "Trebuchet MS","Segoe UI",Verdana,sans-serif; }
@@ -182,7 +182,7 @@
 <div id="app">
   <div id="top">
     <img class="logo" id="logoTop" alt="dstelecom">
-    <h1>Fibra ótica na casa do Pai Natal! · Corrida em grupo</h1>
+    <h1>Fibra ótica em casa do Pai Natal - Jogar em Grupo</h1>
     <span class="pill" id="roomPill" style="display:none">Sala <b id="roomCode0"></b></span>
     <button id="btnRecov" type="button" title="Copia o link para recuperar esta sala noutro browser (guarda-o em privado: dá controlo da sala)">🔑 Link de recuperação</button>
     <div class="grow"></div>
@@ -659,8 +659,8 @@ $('rankWrap').addEventListener('click', () => { if (document.body.classList.cont
 function renderEnd(st) {
   const rk = st.ranking || [], fin = rk.filter(r => r.finished);
   setCompact(rk.length > COMPACT_N);
-  const why = { 'todos-terminaram': 'Todos os jogadores chegaram à casa do Pai Natal.', 'anfitriao': 'Corrida encerrada pelo anfitrião.', 'tempo-limite': 'Terminou o tempo limite da corrida.', 'todos-desligados': 'Os jogadores desligaram-se.' };
-  $('endReason').textContent = (why[st.reason] || '') + ' Ronda ' + st.round;
+  const why = { 'todos-terminaram': 'Todos os jogadores chegaram à casa do Pai Natal.', 'anfitriao': 'Jogo encerrado pelo anfitrião.', 'tempo-limite': 'Terminou o tempo limite da corrida.', 'todos-desligados': 'Os jogadores desligaram-se.' };
+  $('endReason').textContent = st.reason === 'anfitriao' ? 'Jogo encerrado pelo anfitrião' : ((why[st.reason] || '') + ' Ronda ' + st.round);
   const pod = $('podium'); pod.textContent = '';
   const order = [fin[1], fin[0], fin[2]], cls = ['p2', 'p1', 'p3'];
   order.forEach((r, i) => {

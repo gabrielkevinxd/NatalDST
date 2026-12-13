@@ -662,7 +662,7 @@ const restored = restoreRooms();
 if (CFG.fixedRoom && !rooms.has(CFG.fixedRoom)) newRoom(CFG.fixedRoom);   // a sala fixa existe desde o arranque: os telemóveis já podem entrar antes de o anfitrião abrir o ecrã, e a chave dela nunca depende de quem chega primeiro
 server.listen(CFG.port, CFG.host, () => {
   const line = '─'.repeat(64);
-  console.log(`\n${line}\n  Fibra ótica na casa do Pai Natal! — modo de grupo\n${line}`);
+  console.log(`\n${line}\n  Fibra ótica em casa do Pai Natal — modo de grupo\n${line}`);
   console.log(`  ECRÃ PRINCIPAL (abre no PC ligado à TV/projetor):`);
   console.log(`      http://localhost:${CFG.port}/host${CFG.hostToken ? '#t=<HOST_TOKEN>' : ''}`);
   console.log(`  JOGADORES (QR code no ecrã principal ou este link):`);

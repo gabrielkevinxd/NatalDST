@@ -351,7 +351,7 @@ const mp = (page, fn) => page.evaluate(fn);
   const tt = await tp.evaluate(() => ({ room: window.__fibra.MP.room, sub: window.__fibra.game.scene.getScene('Title').sub.text }));
   await tp.fill('#nome', 'Rita'); await tp.press('#nome', 'Enter'); await tp.waitForFunction(() => window.__fibra.MP.joined && window.__fibra.game.scene.isActive('MPLobby'), null, { timeout: 15000 });
   const lob = await tp.evaluate(() => ({ room: window.__fibra.MP.room, txt: window.__fibra.game.scene.getScene('MPLobby').children.list.filter(o => typeof o.text === 'string').map(o => o.text) }));
-  check('telemóvel com ?sala=Ds-Telecom: normaliza para DSTELECOM, mostra "Corrida em grupo — sala DSTELECOM" e, no lobby, "Sala DSTELECOM"', tt.room === 'DSTELECOM' && /sala DSTELECOM/.test(tt.sub) && lob.room === 'DSTELECOM' && lob.txt.includes('Sala DSTELECOM'), JSON.stringify({ room: tt.room, sub: tt.sub, lobby: lob.txt.slice(0, 3) }));
+  check('telemóvel com ?sala=Ds-Telecom: normaliza para DSTELECOM, mostra "Sala DSTELECOM" e, no lobby, "Sala DSTELECOM"', tt.room === 'DSTELECOM' && /Sala DSTELECOM/.test(tt.sub) && lob.room === 'DSTELECOM' && lob.txt.includes('Sala DSTELECOM'), JSON.stringify({ room: tt.room, sub: tt.sub, lobby: lob.txt.slice(0, 3) }));
   await tp.screenshot({ path: path.join(OUT, 'telemovel-sala-dstelecom-lobby.png') });
   // troca de rede (Android): só um "change" que muda o TIPO de rede (wifi/4g/3g…) pede a confirmação da ligação; as variações de rtt/downlink não refazem ligações saudáveis
   const nc = await tp.evaluate(async () => { const o = MP.wake.bind(MP); window.__wakes = 0; MP.wake = () => { window.__wakes++; return o(); }; const c = navigator.connection; if (!c) return { sem: true };
