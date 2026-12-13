@@ -4,8 +4,9 @@
         "ficheiro":  "audio/voz/titulo_abertura.mp3",
         "texto":  "Bem-vindo à aldeia do Pai Natal! Escreve o teu nome e ajuda o técnico da dstelecom a ligar o Natal.",
         "gatilho":  "Cena Title: ao abrir o jogo",
-        "duracao_s":  6.11,
-        "voz":  "liora"
+        "duracao_s":  6.43,
+        "voz":  "liora",
+        "tts":  "Bem-vindo à aldeia do Pai Natal! Escreve o teu nome e ajuda o técnico da dê ésse telecom a ligar o Natal."
     },
     {
         "id":  "intro_1",
@@ -29,7 +30,8 @@
         "texto":  "Mas há esperança: um técnico da dstelecom faz-se à estrada para levar fibra ótica à casa do Pai Natal!",
         "gatilho":  "Intro, painel 3 (legenda: há esperança)",
         "duracao_s":  6.11,
-        "voz":  "liora"
+        "voz":  "liora",
+        "tts":  "Mas há esperança: um técnico da dê ésse telecom faz-se à estrada para levar fibra ótica à casa do Pai Natal!"
     },
     {
         "id":  "roe_ligado",
@@ -44,8 +46,9 @@
         "ficheiro":  "audio/voz/poste_fixo.mp3",
         "texto":  "Poste fixo! Bom trabalho, técnico da dstelecom.",
         "gatilho":  "Game: toast \u0027Poste N de M fixo!\u0027",
-        "duracao_s":  3.55,
-        "voz":  "liora"
+        "duracao_s":  3.87,
+        "voz":  "liora",
+        "tts":  "Poste fixo! Bom trabalho, técnico da dê ésse telecom."
     },
     {
         "id":  "pdo_ligado",
@@ -100,7 +103,8 @@
         "ficheiro":  "audio/voz/vitoria.mp3",
         "texto":  "Natal ligado! A fibra da dstelecom chegou à casa do Pai Natal, e os pedidos das crianças já estão a chegar. Feliz Natal!",
         "gatilho":  "Cena End: ecrã \u0027Natal ligado!\u0027 (junto ao jingle)",
-        "duracao_s":  7.39,
-        "voz":  "liora"
+        "duracao_s":  7.71,
+        "voz":  "liora",
+        "tts":  "Natal ligado! A fibra da dê ésse telecom chegou à casa do Pai Natal, e os pedidos das crianças já estão a chegar. Feliz Natal!"
     }
 ]
