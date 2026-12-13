@@ -52,10 +52,10 @@ try {
   check('o QR aponta para o URL da sala fixa (…/?sala=DSTELECOM)', qrUrl === ready.joinUrl && /^http:\/\/[^/]+\/\?sala=DSTELECOM$/.test(qrUrl) && ready.room === SALA, 'esperado ' + ready.joinUrl);
   check('o URL do QR usa o IP da rede local (não localhost) e a porta do servidor', !/localhost|127\.0\.0\.1/.test(qrUrl) && qrUrl.includes(':' + PORT), qrUrl);
   check('o servidor imprimiu o mesmo endereço base ao arrancar', srv.log().includes(ready.base), ready.base);
-  check('texto do URL no ecrã = URL do QR', (await host.textContent('#joinUrl')) === qrUrl.replace('http://', '') && (await host.textContent('#roomCode')) === ready.room);
+  check('texto do URL no ecrã = URL do QR', (await host.textContent('#joinUrl')) === qrUrl.replace('http://', '') && (await host.textContent('#roomCode')) === ready.room);   // o código fica no DOM, oculto
   { // o nome da sala está bem à vista no ecrã principal (lobby): código grande dentro do cartão do QR e pílula no topo
-    const box = await host.evaluate(() => { const r = document.getElementById('roomCode').getBoundingClientRect(), c = document.getElementById('join').getBoundingClientRect(), p = document.getElementById('roomPill'); return { w: r.width, cw: c.width, l: r.left - c.left, rt: c.right - r.right, pill: getComputedStyle(p).display !== 'none' && p.textContent.trim(), sw: document.getElementById('roomCode').scrollWidth, cl: document.getElementById('roomCode').clientWidth }; });
-    check('ecrã principal (lobby): "DSTELECOM" em letras grandes dentro do cartão do QR (não corta) e pílula "Sala DSTELECOM" no topo', box.w > 0 && box.l >= 0 && box.rt >= 0 && box.sw <= box.cl + 1 && box.pill === 'Sala DSTELECOM', JSON.stringify(box));
+    const box = await host.evaluate(() => { const r = document.getElementById('roomCode').getBoundingClientRect(), c = document.getElementById('join').getBoundingClientRect(); return { w: r.width, cw: c.width, l: r.left - c.left, rt: c.right - r.right, pill: !!document.getElementById('roomPill') || document.body.innerText.includes('Sala '), sw: document.getElementById('roomCode').scrollWidth, cl: document.getElementById('roomCode').clientWidth }; });
+    check('ecrã principal (lobby): o nome da sala já não aparece (código oculto, sem pílula "Sala DSTELECOM") — só o logótipo', box.w === 0 && box.pill === false, JSON.stringify(box));
     await shot(host, 'mp-00-lobby-sala-dstelecom.png');
     // intruso: sem HOST_TOKEN nem chave não cria nem assume a sala fixa, e o ecrã principal verdadeiro não é derrubado
     const ictx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), ip = await ictx.newPage();

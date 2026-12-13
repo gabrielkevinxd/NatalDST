@@ -49,6 +49,7 @@ try {
   await phone.waitForFunction(() => window.__fibra.game.scene.isActive('Game') && window.__fibra.game.scene.getScene('Game').controlEnabled, null, { timeout: 30000 });
   const ac = new AbortController();
   const pilot = playLevel(phone, { driver: new KbDriver(phone), style: { pause: 0 }, signal: ac.signal, maxMs: 300000, verbose: 'Ana' });
+  await sleep(15000); await shot(host, 'corrida-host');   // ecrã principal durante a corrida (pistas, sem pílula da sala)
   await phone.waitForFunction(() => window.__fibra.game.scene.isActive('End'), null, { timeout: 300000, polling: 250 });
   await sleep(3200); await shot(phone, 'fim-cena-final');
   const vozFim = await phone.evaluate(() => window.__fibra.Voz.log.filter(e => e.ev === 'playing').length);

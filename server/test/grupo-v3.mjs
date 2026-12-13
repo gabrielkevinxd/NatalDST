@@ -78,8 +78,10 @@ try {
     const lob = await phone.evaluate(() => window.__fibra.game.scene.getScene('MPLobby').children.list.filter(o => typeof o.text === 'string' && o.text).map(o => o.text));
     check('(a) lobby do telemóvel: "Olá, Ana!" sem "Sala DSTELECOM" por cima', lob.includes('Olá, Ana!') && !lob.some(x => /^Sala\b/i.test(x) || SALA_RE.test(x) || DST_UP.test(x)), JSON.stringify(lob));
   }
-  // o host ainda mostra a pílula da sala (é para o anfitrião)
-  check('(a) o ecrã principal mantém a pílula "Sala DSTELECOM" (é para o anfitrião)', (await host.textContent('#roomPill')).trim() === 'Sala DSTELECOM' && await host.isVisible('#roomPill'));
+  // o host mostra só o logótipo dstelecom: nenhum "Sala DSTELECOM" nem "Sala " em nenhuma fase (innerText = só o que está visível)
+  const hostTxt = async () => (await host.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+  const semSala = async fase => { const t = await hostTxt(); check('(host) ' + fase + ': texto visível sem "Sala DSTELECOM" nem "Sala " e sem pílula/código da sala', !/Sala DSTELECOM/i.test(t) && !/Sala /i.test(t) && !(await host.isVisible('#roomPill')) && !(await host.isVisible('#roomCode')) && await host.isVisible('#logoTop') && t.includes('Fibra ótica em casa do Pai Natal - Jogar em Grupo') && t.includes('Link de recuperação'), t.slice(0, 160)); };
+  await semSala('lobby');
 
   /* ===================== ronda 1: história → contagem → corrida → o anfitrião encerra ===================== */
   await phone.evaluate(seqPoller); await phone.evaluate(() => { window.__inputs = 0; });
@@ -102,6 +104,7 @@ try {
     seen.push({ h, ph });
     if (k === 0) { /* (c)(d) o telemóvel não toca nada */ }
   }
+  await semSala('história');
   check('(e) ecrã principal: mostra a história (#story visível, painel 1 → 2 → 3 nos instantes do servidor)', seen.every((s, k) => s.h.vis === 'flex' && s.h.idx === String(k) && s.h.dots.split(',')[k] === 'true' && s.h.w >= 500 && s.h.h >= 200), JSON.stringify(seen.map(s => s.h)));
   check('(e) ecrã principal: cada painel é um desenho diferente e não está em branco (canvas)', new Set(seen.map(s => s.h.sum)).size === 3 && seen.every(s => s.h.cols >= 8), seen.map(s => s.h.sum + '/' + s.h.cols + ' cores').join(' | '));
   check('(e) ecrã principal: as legendas são as MESMAS do telemóvel (painel a painel)', seen.every(s => s.ph && s.ph.idx === Number(s.h.idx) && s.ph.cap === s.h.txt), JSON.stringify(seen.map(s => [s.h.txt, s.ph && s.ph.cap])));
@@ -204,8 +207,11 @@ try {
   const af3 = await host.evaluate(() => window.__media.map(m => m.src.replace(/^.*\/audio\/voz\//, '').replace(/\?.*/, '')));
   check('(e) …e a voz do painel 3 (intro_3) toca a horas a seguir', af3.join() === 'intro_2.mp3,intro_3.mp3', af3.join());
   await phone.waitForFunction(() => window.__fibra.game.scene.isActive('Game'), null, { timeout: 25000 });
+  await host.waitForFunction(() => document.body.dataset.phase === 'racing', null, { timeout: 10000 });
+  await semSala('corrida');
   await host.evaluate(() => window.__host.H.ws.send(JSON.stringify({ t: 'host:end' })));
   await host.waitForFunction(() => document.body.dataset.phase === 'ended', null, { timeout: 10000 });
+  await semSala('fim (ranking)');
   await hctx.close(); await pctx.close();
 
   /* ===================== (f) modo SOLO: continua a falar ===================== */

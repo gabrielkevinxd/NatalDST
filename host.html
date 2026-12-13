@@ -17,7 +17,7 @@
   /* barra de topo */
   #top { display: flex; align-items: center; gap: 1.6rem; height: 4.2rem; flex: none; }
   #top .logo { height: 3.4rem; width: auto; }
-  #top h1 { margin: 0; font-size: 1.65rem; letter-spacing: 0.02rem; text-shadow: 0 0.15rem 0 var(--teal); min-width: 0; }   /* menor que 1.9rem para caber numa linha ao lado da pílula "Sala DSTELECOM" */
+  #top h1 { margin: 0; font-size: 1.65rem; letter-spacing: 0.02rem; text-shadow: 0 0.15rem 0 var(--teal); min-width: 0; }
   #top .grow { flex: 1; }
   .pill { background: var(--card); border: 0.18rem solid var(--teal); border-radius: 999px; padding: 0.5rem 1.3rem; font-size: 1.3rem; white-space: nowrap; }
   .pill b { color: var(--ouro); }
@@ -41,11 +41,9 @@
   #join p { margin: 0; font-size: 1.15rem; color: var(--azul); font-weight: normal; }
   #qrbox { background: #fff; border-radius: 1rem; padding: 0.3rem; width: 27rem; height: 27rem; display: flex; }
   #qr { width: 100%; height: 100%; display: block; }
-  #roomCode { font-size: 4.6rem; letter-spacing: 0.5rem; padding-left: 0.5rem; line-height: 1; color: var(--prata); text-shadow: 0 0.2rem 0 var(--teal); max-width: 100%; white-space: nowrap; }
+  #roomCode { display: none; font-size: 4.6rem; letter-spacing: 0.5rem; padding-left: 0.5rem; line-height: 1; color: var(--prata); text-shadow: 0 0.2rem 0 var(--teal); max-width: 100%; white-space: nowrap; }
   #roomCode.long { font-size: 3.5rem; letter-spacing: 0.22rem; padding-left: 0.22rem; }   /* DSTELECOM (9 letras) cabe na coluna do QR */
   #roomCode.xlong { font-size: 2.5rem; letter-spacing: 0.1rem; padding-left: 0.1rem; }
-  #roomPill { flex: none; font-size: 1.5rem; letter-spacing: 0.12rem; }
-  #roomPill b { letter-spacing: 0.14rem; }
   #joinUrl { font-size: 1.45rem; background: #0a2140; border-radius: 0.7rem; padding: 0.45rem 0.9rem; word-break: break-all; color: var(--prata); user-select: text; }
   #players { padding: 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
   #players header { display: flex; align-items: baseline; gap: 1rem; }
@@ -188,7 +186,6 @@
   <div id="top">
     <img class="logo" id="logoTop" alt="dstelecom">
     <h1>Fibra ótica em casa do Pai Natal - Jogar em Grupo</h1>
-    <span class="pill" id="roomPill" style="display:none">Sala <b id="roomCode0"></b></span>
     <button id="btnRecov" type="button" title="Copia o link para recuperar esta sala noutro browser (guarda-o em privado: dá controlo da sala)">🔑 Link de recuperação</button>
     <div class="grow"></div>
     <div id="conn">A ligar ao servidor…</div>
@@ -220,7 +217,6 @@
   <section id="race">
     <div id="raceBar">
       <span class="pill">Ronda <b id="roundNo">1</b></span>
-      <span class="pill">Sala <b id="roomCode2"></b></span>
       <div class="grow"></div>
       <span class="pill">Chegaram <b id="doneCnt">0 de 0</b></span>
       <span id="timer">0:00</span>
@@ -461,7 +457,7 @@ function onMsg(m) {
   if (m.t === 'pong') { const rtt = Date.now() - m.c; if (rtt >= 0 && rtt <= H.bestRtt * 1.5 + 15) { H.bestRtt = Math.min(H.bestRtt, rtt) * 0.8 + rtt * 0.2; H.offset = m.s + rtt / 2 - Date.now(); } return; }
   if (m.t === 'h:ready') {
     H.ready = m; H.mem.room = m.room; H.mem.key = m.key; try { localStorage.setItem('fibraHost', JSON.stringify({ room: m.room, key: m.key })); } catch (e) {}
-    $('qr').src = m.qr + '?v=' + m.room; $('roomCode').textContent = m.room; $('roomCode2').textContent = m.room; showRoom(m.room);
+    $('qr').src = m.qr + '?v=' + m.room; $('roomCode').textContent = m.room; showRoom(m.room);
     $('joinUrl').textContent = m.joinUrl.replace(/^https?:\/\//, '');
     // QR a apontar para localhost, ou para um IP privado quando esta página foi aberta por um endereço público (falta PUBLIC_URL no servidor): ninguém conseguiria entrar
     const priv = h => /^(localhost$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(h);
@@ -478,11 +474,10 @@ function onMsg(m) {
     if (m.code === 'host_token' || m.code === 'rooms_full') { const w = $('warn'); w.style.display = 'block'; w.textContent = '⚠ ' + (m.msg || 'Não foi possível criar a sala.') + (m.code === 'host_token' ? ' Abre /host#t=CÓDIGO (o HOST_TOKEN do servidor).' : ''); }
   }
 }
-// nome da sala (DSTELECOM) à vista em todas as fases: pílula no topo, código grande no lobby (a letra encolhe para os nomes compridos)
+// o nome da sala já não aparece no ecrã do anfitrião (só o logótipo); o código fica no elemento oculto #roomCode
 function showRoom(code) {
   if (!code) return; const rc = $('roomCode'), n = code.length;
   rc.classList.toggle('long', n > 5 && n <= 10); rc.classList.toggle('xlong', n > 10);
-  $('roomCode0').textContent = code; $('roomPill').style.display = '';
 }
 function toast(s) { const t = $('toast'); t.textContent = s; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { t.style.display = 'none'; }, 3500); }
 
@@ -491,7 +486,7 @@ const chips = new Map(), lanes = new Map(), rows = new Map();
 function onState(st) {
   H.st = st; window.__host.state = st;
   const ph = st.phase, changed = ph !== H.prevPhase; document.body.dataset.phase = ph;
-  $('roomCode2').textContent = st.room; $('roundNo').textContent = st.round; showRoom(st.room);
+  $('roundNo').textContent = st.round; showRoom(st.room);
   if (ph !== 'ended') { clearInterval(rkTimer); rkTimer = 0; }
   if (changed && ph === 'ended') rkPage = 0;   // cada ronda começa o ranking na 1.ª página
   if (changed && ph === 'lobby' && H.prevPhase) clearRace();   // nova ronda: limpa pistas e fichas antigas
