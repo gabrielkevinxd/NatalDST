@@ -362,7 +362,7 @@ const snow = (() => {
 
 /* =============== narração e sons (precisam de um gesto do anfitrião) =============== */
 const Voz = {
-  base: 'audio/voz/', unlocked: false, ctx: null, cur: null, pending: null, log: [], played: {},
+  base: 'audio/voz/', ver: /*VOZV*/{}, url(id) { return this.base + id + '.mp3' + (this.ver[id] ? '?v=' + this.ver[id] : ''); }, unlocked: false, ctx: null, cur: null, pending: null, log: [], played: {},
   note(ev, id, extra) { this.log.push(Object.assign({ t: Math.round(performance.now()), ev, id }, extra || {})); if (this.log.length > 200) this.log.shift(); },
   unlock() {
     if (this.unlocked) return; this.unlocked = true;
@@ -376,7 +376,7 @@ const Voz = {
     if (!this.unlocked) { this.pending = id; return; }
     try {
       if (this.cur) { this.cur.pause(); this.cur = null; }
-      const a = new Audio(this.base + id + '.mp3'); a.volume = 1;
+      const a = new Audio(this.url(id)); a.volume = 1;
       a.onplaying = () => this.note('playing', id); a.onended = () => { this.note('ended', id); if (this.cur === a) this.cur = null; }; a.onerror = () => this.note('error', id);
       this.cur = a; const pr = a.play(); if (pr && pr.catch) pr.catch(err => { this.note('fail', id, { err: String(err && err.name) }); if (err && err.name === 'NotAllowedError') { this.unlocked = false; this.pending = id; $('btnSound').classList.add('blink'); } });
     } catch (e) { this.note('fail', id, { err: String(e && e.name) }); }

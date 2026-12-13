@@ -551,8 +551,19 @@ function getAsset(key, spec) {
 }
 const PHASER_SPEC = { file: VENDOR_PHASER, type: MIME['.js'], cache: 'public, max-age=31536000, immutable' };   // imutável: o HTML pede /vendor/phaser.min.js?v=<hash>, por isso uma versão nova tem URL novo
 const phaserVer = () => { const a = getAsset('phaser', PHASER_SPEC); return a ? a.etag : ''; };
-const HTML_SPEC = f => ({ file: path.join(ROOT, f), type: MIME['.html'], cache: 'no-cache', dep: phaserVer,
-  transform: txt => { const v = phaserVer(); return v ? txt.replace(CDN_PHASER, '/vendor/phaser.min.js?v=' + v) : txt; } });   // funciona sem Internet
+// versões das falas: hash curto do conteúdo de cada audio/voz/<id>.mp3, injetado no HTML (marcador /*VOZV*/{}) para o cliente pedir ?v=<hash>.
+// O URL muda quando o mp3 muda, por isso telemóveis e Cloudflare nunca ficam com a voz antiga (o mesmo nome de ficheiro já não prende a cache).
+const VOZ_DIR = path.join(ROOT, 'audio', 'voz');
+let vozCache = { sig: '', map: {} };
+function vozVers() {
+  let names; try { names = fs.readdirSync(VOZ_DIR).filter(n => /^[a-z0-9_]+\.mp3$/.test(n)); } catch (e) { return vozCache.map; }
+  let sig = ''; for (const n of names) { try { const st = fs.statSync(path.join(VOZ_DIR, n)); sig += n + st.size + ':' + Math.round(st.mtimeMs) + ';'; } catch (e) {} }
+  if (sig === vozCache.sig) return vozCache.map;
+  const map = {}; for (const n of names) { try { map[n.slice(0, -4)] = sha(fs.readFileSync(path.join(VOZ_DIR, n))).slice(0, 8); } catch (e) {} }
+  vozCache = { sig, map }; return map;
+}
+const HTML_SPEC = f => ({ file: path.join(ROOT, f), type: MIME['.html'], cache: 'no-cache', dep: () => phaserVer() + '|' + JSON.stringify(vozVers()),
+  transform: txt => { const v = phaserVer(); txt = v ? txt.replace(CDN_PHASER, '/vendor/phaser.min.js?v=' + v) : txt; return txt.replace('/*VOZV*/{}', JSON.stringify(vozVers())); } });   // funciona sem Internet
 const etagMatch = (hdr, etag) => { const e = String(etag).replace(/^W\//, ''); return !!hdr && String(hdr).split(',').some(x => { x = x.trim().replace(/^W\//, ''); return x === '*' || x === e; }); };
 function sendAsset(req, res, a) {
   const ae = String(req.headers['accept-encoding'] || '');
@@ -618,7 +629,7 @@ const server = http.createServer((req, res) => {
     if (p === '/healthz') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, SEC)); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, up: Math.round(process.uptime()) })); }
     if (p === '/api/info') { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }, SEC)); return res.end(JSON.stringify({ base: BASE_URL, lan: LAN_IP, port: CFG.port })); }
     if (p === '/vendor/phaser.min.js') return sendVendor(req, res);
-    if ((m = /^\/audio\/voz\/([a-z0-9_]+\.mp3)$/.exec(p))) return sendFile(req, res, path.join(ROOT, 'audio', 'voz', m[1]), MIME['.mp3'], 'public, max-age=86400');
+    if ((m = /^\/audio\/voz\/([a-z0-9_]+\.mp3)$/.exec(p))) return sendFile(req, res, path.join(ROOT, 'audio', 'voz', m[1]), MIME['.mp3'], u.searchParams.get('v') ? 'public, max-age=31536000, immutable' : 'no-cache');   // com ?v=<hash> o URL é imutável; sem versão revalida sempre (ETag)
     if ((m = /^\/qr\/([A-Za-z0-9]{4,16})\.svg$/.exec(p))) {
       m[1] = normRoom(m[1]);
       if (!rooms.has(m[1])) { res.writeHead(404, SEC); return res.end('Sala não encontrada'); }

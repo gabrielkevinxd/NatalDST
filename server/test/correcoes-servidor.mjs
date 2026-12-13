@@ -36,8 +36,8 @@ async function httpStatic() {
   const ver = /phaser\.min\.js\?v=([0-9a-f]+)/.exec(idt.body.toString('utf8')); check('o HTML aponta para o Phaser local versionado (?v=hash), não para o CDN', !!ver && !idt.body.toString('utf8').includes('cdnjs.cloudflare.com'), ver && ver[0]);
   const ph = await rawGet(B + '/vendor/phaser.min.js?v=' + ver[1], { 'Accept-Encoding': 'br' }), phRaw = await rawGet(B + '/vendor/phaser.min.js', { 'Accept-Encoding': 'identity' });
   check('Phaser com brotli e cache imutável de 1 ano', ph.h['content-encoding'] === 'br' && /immutable/.test(ph.h['cache-control']) && /max-age=31536000/.test(ph.h['cache-control']), `${phRaw.body.length} B → ${ph.body.length} B`);
-  const mp3 = await rawGet(B + '/audio/voz/titulo_abertura.mp3'); const m304 = await rawGet(B + '/audio/voz/titulo_abertura.mp3', { 'If-None-Match': mp3.h.etag });
-  check('mp3 com ETag/Last-Modified/Cache-Control e 304 ao recarregar', mp3.status === 200 && !!mp3.h.etag && !!mp3.h['last-modified'] && /max-age=86400/.test(mp3.h['cache-control']) && m304.status === 304);
+  const mp3 = await rawGet(B + '/audio/voz/titulo_abertura.mp3?v=abc12345'); const mnv = await rawGet(B + '/audio/voz/titulo_abertura.mp3'); const m304 = await rawGet(B + '/audio/voz/titulo_abertura.mp3?v=abc12345', { 'If-None-Match': mp3.h.etag });
+  check('mp3 com ETag/Last-Modified/Cache-Control e 304 ao recarregar', mp3.status === 200 && !!mp3.h.etag && !!mp3.h['last-modified'] && /max-age=31536000, immutable/.test(mp3.h['cache-control']) && /no-cache/.test(mnv.h['cache-control']) && m304.status === 304);   // com ?v=<hash> imutável; sem versão revalida
   const rg = await rawGet(B + '/audio/voz/titulo_abertura.mp3', { Range: 'bytes=0-99' }); check('mp3 continua a suportar Range (206)', rg.status === 206 && rg.body.length === 100);
   const tot = idt.body.length + phRaw.body.length, totBr = br.body.length + ph.body.length;
   check('um telemóvel descarrega ≈ 1/4 do tamanho (HTML + Phaser)', totBr < tot * 0.35, `${Math.round(tot / 1024)} KB → ${Math.round(totBr / 1024)} KB`);

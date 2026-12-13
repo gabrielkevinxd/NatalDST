@@ -386,6 +386,8 @@ Sfx.load();
    Qualquer falha (ficheiro em falta, autoplay bloqueado) é silenciosa. */
 const Voz = {
   base: 'audio/voz/',
+  ver: /*VOZV*/{},   // o servidor troca {} por {id: hash} → ?v=<hash>: mp3 novo = URL novo (sem cache presa no telemóvel/Cloudflare); em file:// fica vazio
+  url(id) { return this.base + id + '.mp3' + (this.ver[id] ? '?v=' + this.ver[id] : ''); },
   cfg: {
     titulo_abertura: { p: 2 }, intro_1: { p: 2 }, intro_2: { p: 2 }, intro_3: { p: 2 },
     roe_ligado: { p: 2 }, pdo_ligado: { p: 2 }, vitoria: { p: 2 },
@@ -424,7 +426,7 @@ const Voz = {
   // aquece a cache do browser com as falas do grupo (espalhado no tempo: 250 telemóveis a pedir tudo no mesmo segundo seria um pico)
   warm() {
     if (!MP.active || this.warmed) return; this.warmed = true;
-    this.groupIds.forEach((id, i) => setTimeout(() => { try { fetch(this.base + id + '.mp3', { cache: 'force-cache' }).then(r => r.arrayBuffer()).catch(() => {}); } catch (e) {} }, 500 + i * 1500 + Math.random() * 4000));
+    this.groupIds.forEach((id, i) => setTimeout(() => { try { fetch(this.url(id), { cache: 'force-cache' }).then(r => r.arrayBuffer()).catch(() => {}); } catch (e) {} }, 500 + i * 1500 + Math.random() * 4000));
   },
   stop() {
     this.pending = null;
@@ -447,7 +449,7 @@ const Voz = {
       if (this.cur) this.stop();
       const a = (MP.active && this.el) ? this.el : new Audio();   // grupo: reutiliza o <audio> desbloqueado pelo primeiro gesto (iOS)
       if (a === this.el) { a.onplaying = a.onended = a.onerror = null; try { a.pause(); } catch (e) {} }
-      a.src = this.base + id + '.mp3'; a.preload = 'auto'; a.volume = 1; a.muted = false;
+      a.src = this.url(id); a.preload = 'auto'; a.volume = 1; a.muted = false;
       a.onplaying = () => { this.note('playing', id); if (this.cur === a) Sfx.duck(true); };
       a.onended = () => { this.clear(a); this.note('ended', id); };
       a.onerror = () => { this.clear(a); this.note('error', id); };

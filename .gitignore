@@ -86,3 +86,6 @@ screenshot-*.png
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- backups locais de voz (ficam só no PC)
+audio/_backup-voz-*/
