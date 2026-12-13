@@ -11,6 +11,8 @@ import { startServer, watchPage, check, results, ROOT, SHOTS, fmt, sleep } from 
 import { KbDriver, playLevel } from './pilot.mjs';
 
 const PORT = parseInt(process.env.E2E_PORT, 10) || 3918;
+// --url=https://… joga o modo http contra um servidor remoto (não arranca o servidor local; o modo file:// fica de fora)
+const REMOTE = ((process.argv.find(a => a.startsWith('--url=')) || '').split('=')[1] || '').replace(/\/$/, '');
 const which = (process.argv.find(a => a.startsWith('--modo=')) || '--modo=ambos').split('=')[1];
 const IDS = ['titulo_abertura', 'intro_1', 'intro_2', 'intro_3', 'roe_ligado', 'poste_fixo', 'renas', 'vento', 'bobina_vazia', 'pdo_ligado', 'vitoria'];
 
@@ -51,13 +53,13 @@ async function run(browser, label, url, bag) {
   return play.log;
 }
 
-const srv = await startServer(PORT);
+const srv = REMOTE ? { stop() {} } : await startServer(PORT);
 const browser = await chromium.launch({ headless: true, args: GPU });
 const bag = {};
 try {
   const logs = [];   // um de cada vez: duas páginas em paralelo disputam foco e teclado e ficam encalhadas
-  if (which === 'http' || which === 'ambos') logs.push(await run(browser, 'http', `http://127.0.0.1:${PORT}/`, bag));
-  if (which === 'file' || which === 'ambos') logs.push(await run(browser, 'file', pathToFileURL(path.join(ROOT, 'index.html')).href, bag));
+  if (which === 'http' || which === 'ambos' || REMOTE) logs.push(await run(browser, 'http', REMOTE ? REMOTE + '/' : `http://127.0.0.1:${PORT}/`, bag));
+  if (!REMOTE && (which === 'file' || which === 'ambos')) logs.push(await run(browser, 'file', pathToFileURL(path.join(ROOT, 'index.html')).href, bag));
   for (const l of logs) console.log(l.filter(x => /obstáculo|rena|bobina|encalhado|PDO/.test(x)).slice(0, 12).join('\n'));
 } catch (e) { check('execução sem exceção', false, e.stack || String(e)); }
 for (const k of ['console', 'pageerror', 'http', 'requestfailed']) check('zero ' + k, !(bag[k] && bag[k].length), (bag[k] || []).slice(0, 5).join(' | '));
