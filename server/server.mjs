@@ -202,14 +202,14 @@ const findByPub = (r, pub) => { for (const p of r.players.values()) if (p.pub ==
 // classificação ao vivo: quem já chegou (por ordem de chegada), depois pelo progresso
 function standings(r) {
   const list = racers(r);
-  list.sort((a, b) => (b.fin - a.fin) || (a.fin && b.fin ? a.finishedAt - b.finishedAt : (b.prog - a.prog) || (b.st - a.st) || (a.order - b.order)));
+  list.sort((a, b) => (b.fin - a.fin) || (a.fin && b.fin ? a.place - b.place : (b.prog - a.prog) || (b.st - a.st) || (a.order - b.order)));
   list.forEach((p, i) => { p.pos = i + 1; });
   return list;
 }
 // classificação final: por pontos (desempate pelo tempo); quem não terminou vem no fim
 function finalRanking(r) {
   const list = racers(r);
-  list.sort((a, b) => (b.fin - a.fin) || (a.fin && b.fin ? (b.score - a.score) || (a.timeMs - b.timeMs) || (a.finishedAt - b.finishedAt) : (b.prog - a.prog) || (a.order - b.order)));
+  list.sort((a, b) => (b.fin - a.fin) || (a.fin && b.fin ? (b.score - a.score) || (a.timeMs - b.timeMs) || (a.place - b.place) : (b.prog - a.prog) || (a.order - b.order)));
   let pos = 0;
   return list.map(p => ({ id: p.pub, name: p.name, color: p.color, finished: p.fin, pos: p.fin ? ++pos : null, arrival: p.fin ? p.place : null,
     score: p.fin ? p.score : 0, timeMs: p.fin ? p.timeMs : null, deerHits: p.dh, rem: p.fin ? p.rem : null, prog: Math.round(p.prog) }));

@@ -188,6 +188,7 @@ function saveScore(entry) {
   try { localStorage.setItem(RANK_KEY, JSON.stringify(list.slice(0, 100))); } catch (e) {}
   return list;
 }
+const fmtTimeD = ms => { const t = Math.floor((ms || 0) / 100); return Math.floor(t / 600) + ':' + String(Math.floor(t / 10) % 60).padStart(2, '0') + ',' + (t % 10); };   // m:ss,d — décimas, para se ver o desempate entre quem chega no mesmo segundo
 const fmtTime = ms => { const t = Math.floor((ms || 0) / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
 /* ========================= LOGIN OPCIONAL (servidor com AUTH_ENABLED=1) =========================
@@ -1907,7 +1908,7 @@ class MPEnd extends Phaser.Scene {
         const y = ry0 + i * rh + rh / 2, mine = !!MP.pub && r.id === MP.pub, col = mine ? '#ffd866' : (r.finished ? '#F8F8F8' : '#a9c7da');
         if (mine) { const hl = add(this.add.graphics()); hl.fillStyle(C.teal, 0.55); hl.fillRoundedRect(X0 + 10, y - rh / 2 + 1, X1 - X0 - 20, rh - 2, 8); hl.lineStyle(2, 0xffd866, 1); hl.strokeRoundedRect(X0 + 10, y - rh / 2 + 1, X1 - X0 - 20, rh - 2, 8); }
         tx(cx.pos, y, r.pos ? String(r.pos) : '–', rf, col); tx(cx.name, y, r.name, rf, col, 0);
-        tx(cx.pts, y, r.finished ? r.score.toLocaleString('pt-PT') : 'não terminou', r.finished ? rf : Math.min(FR(15), 19), col, 1); tx(cx.tm, y, r.finished ? fmtTime(r.timeMs) : '–', rf, col, 1);
+        tx(cx.pts, y, r.finished ? r.score.toLocaleString('pt-PT') : 'não terminou', r.finished ? rf : Math.min(FR(15), 19), col, 1); tx(cx.tm, y, r.finished ? fmtTimeD(r.timeMs) : '–', rf, col, 1);
       });
     }
     // ---- rodapé: letra grossa, com painel escuro por trás (antes era fina e a neve passava por cima)
