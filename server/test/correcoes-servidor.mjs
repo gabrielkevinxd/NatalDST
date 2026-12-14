@@ -79,10 +79,10 @@ async function ciclo() {
   const H = await host(p), room = H.ready.room;
   const A = await joinP(p, room, 'Ana'), B = await joinP(p, room, 'Bruno'), C = await joinP(p, room, 'Carla'), D = await joinP(p, room, 'Dina');
   // C e D "bloqueiam o ecrã" no lobby; D fica fora mais do que a purga
-  C.w.terminate(); D.w.terminate(); await sleep(4000);
+  D.w.terminate(); await sleep(1700); C.w.terminate(); await sleep(1000);   // D fora > GONE_AFTER_S (2 s), C só ~1 s (< GONE)
   H.h.msgs.length = 0; J(H.h, { t: 'host:start' }); await sleep(600);
   let hs = last(H.h, 'h:state'); const names = hs.players.map(x => x.name);
-  check('"Começar" com um ecrã bloqueado há > GONE_AFTER_S: o jogador NÃO é apagado da sala (só quem passa PURGE_AFTER_S)', names.includes('Carla') && hs.players.length === 4, names.join(','));
+  check('"Começar": quem está desligado há < GONE_AFTER_S (Carla) fica; quem passou GONE_AFTER_S (Dina) é purgado e não entra', names.includes('Carla') && !names.includes('Dina') && hs.players.length === 3, names.join(','));
   const C2 = await joinP(p, room, 'Carla', C.j.pid);
   check('ao desbloquear volta com o MESMO pid/pub, sem "late", e entra na corrida em curso', C2.j.t === 'joined' && C2.j.pid === C.j.pid && C2.j.pub === C.j.pub && C2.j.late === false && /racing|countdown/.test(C2.j.phase), `${C2.j.phase} late=${C2.j.late}`);
   await wait(A.w, m => m.t === 'phase' && m.phase === 'racing', 4000);

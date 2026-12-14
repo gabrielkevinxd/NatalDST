@@ -193,7 +193,7 @@ const isPurgeable = (p, t = now()) => !p.ws && p.goneSince && t - p.goneSince > 
 
 function uniqueName(r, name, selfId) {
   const base = name || 'Anónimo'; let n = base, k = 2;
-  const taken = x => [...r.players.values()].some(p => p.id !== selfId && p.name.toLowerCase() === x.toLowerCase());
+  const t0 = now(), taken = x => [...r.players.values()].some(p => p.id !== selfId && !isGone(p, t0) && p.name.toLowerCase() === x.toLowerCase());
   while (taken(n)) { const suf = ' (' + k++ + ')'; n = clip(base, NAME_MAX - suf.length) + suf; }
   return n;
 }
@@ -260,7 +260,7 @@ function addPlayer(r, name, ws) {
 
 function startRound(r) {
   const t0 = now();
-  for (const [id, p] of r.players) if (isPurgeable(p, t0) || (!p.ws && p.late)) r.players.delete(id);   // limpa só quem desapareceu há muito tempo (um ecrã bloqueado no lobby NÃO sai da sala)
+  for (const [id, p] of r.players) if (isGone(p, t0) || (!p.ws && p.late)) r.players.delete(id);   // quem está desligado há mais de GONE_AFTER_S não entra na ronda e liberta o nome (um ecrã bloqueado há menos tempo NÃO sai da sala)
   if (!racers(r).length) return false;
   for (const p of r.players.values()) resetPlayer(p);
   r.finishCount = 0; r.results = null; r.amendCount = 0; r.phase = 'countdown'; r.startAt = now() + CFG.introMs + CFG.countdownMs; r.limitAt = r.startAt + CFG.roundLimitMs;
@@ -298,7 +298,7 @@ function amendResults(r, p) {
 function newRound(r) {
   if (r.phase !== 'ended') return;
   const t0 = now();
-  for (const [id, p] of r.players) if (isPurgeable(p, t0)) r.players.delete(id);
+  for (const [id, p] of r.players) if (isGone(p, t0)) r.players.delete(id);   // Nova ronda: os desligados há mais de GONE_AFTER_S saem da sala
   for (const p of r.players.values()) resetPlayer(p);
   r.round++; r.phase = 'lobby'; r.startAt = 0; r.results = null; r.finishCount = 0;
   toPlayers(r, { t: 'newround', now: now(), round: r.round });
@@ -520,9 +520,9 @@ setInterval(() => {
         for (const p of list) if (p.ws && (p.lastPos !== p.pos || p.lastDone !== done)) { p.lastPos = p.pos; p.lastDone = done; send(p.ws, { t: 'me', now: t, pos: p.pos, of: list.length, done, prog: Math.round(p.prog) }); }
       }
     }
-    if (r.phase === 'lobby') {   // sem ronda a decorrer: apaga quem está desligado há mais de PURGE_AFTER_S e atualiza as listas quando alguém passa a 'desaparecido' (GONE_AFTER_S)
+    if (r.phase === 'lobby' || r.phase === 'ended') {   // sem ronda a decorrer: apaga quem está desligado há mais de PURGE_AFTER_S e atualiza as listas quando alguém passa a 'desaparecido' (GONE_AFTER_S)
       let purged = 0; for (const [id, p] of r.players) if (isPurgeable(p, t)) { r.players.delete(id); purged++; }
-      const vis = lobbyList(r, t).length; if (purged || vis !== r.lobbyVis) { r.lobbyVis = vis; r.rosterDirty = true; r.dirty = true; snapSoon(); if (purged) log('sala', r.code, 'purga em lobby:', purged, 'desligado(s) removido(s)'); }
+      const vis = r.phase === 'lobby' ? lobbyList(r, t).length : r.lobbyVis; if (purged || vis !== r.lobbyVis) { r.lobbyVis = vis; r.rosterDirty = true; r.dirty = true; snapSoon(); if (purged) log('sala', r.code, 'purga em lobby:', purged, 'desligado(s) removido(s)'); }
     }
     if (r.rosterDirty && t - (r.lastRoster || 0) >= 500) { r.rosterDirty = false; r.lastRoster = t; pushRoster(r); }
     if (r.dirty && t - r.lastBroadcast >= (r.phase === 'ended' ? 1000 : 240)) pushHost(r);
